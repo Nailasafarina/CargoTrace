@@ -323,12 +323,12 @@
         $canManageMilestone = Auth::user()->isAdmin() || Auth::user()->isOperator();
     @endphp
 
-    <!-- ROW 1: Tracking Milestone Timeline (Left) + Sticky Log Milestone Form (Right) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left Cols: Chronological Tracking Timeline -->
-        <div class="{{ $canManageMilestone ? 'lg:col-span-7' : 'lg:col-span-12' }}">
-            <div id="milestone-timeline" class="nex-card p-6 space-y-6">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#F5F0F3]">
+    <!-- ROW 1: 12-Col Equal-Height Split — Tracking Milestone Timeline (7 Cols Left) + Log Milestone Form (5 Cols Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left 7 Cols: Chronological Tracking Timeline (Scrollable List on Desktop to Match Form Card Height) -->
+        <div class="{{ $canManageMilestone ? 'lg:col-span-7' : 'lg:col-span-12' }} flex flex-col">
+            <div id="milestone-timeline" class="nex-card p-6 flex flex-col h-full space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#F5F0F3] shrink-0">
                     <div>
                         <h2 class="text-base font-bold text-[#4A2C35]">{{ __('shipments.show.timeline_title') }}</h2>
                         <p class="text-xs text-[#8C737B] mt-0.5">{{ __('shipments.show.timeline_desc') }}</p>
@@ -336,71 +336,73 @@
                     <span class="px-3 py-1 rounded-full bg-[#FAF7F9] border border-[#ECE4E8] text-xs text-[#7D626B] font-mono whitespace-nowrap">{{ __('shipments.show.milestones_logged', ['count' => $shipment->trackingEvents->count()]) }}</span>
                 </div>
 
-                <div class="relative border-l-2 border-[#ECE4E8] ml-4 space-y-4 pt-1">
-                    @forelse($shipment->trackingEvents as $event)
-                        <div class="relative pl-7">
-                            @if($event->is_exception)
-                                <div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-red-600 border-2 border-white shadow-sm"></div>
-                            @else
-                                <div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-[#E04879] border-2 border-white shadow-sm"></div>
-                            @endif
-
-                            <div
-                                @if($event->latitude && $event->longitude)
-                                    onclick="window.focusCorridorPoint({{ (float) $event->latitude }}, {{ (float) $event->longitude }})"
-                                    role="button"
-                                    tabindex="0"
-                                    title="Focus map on this milestone"
+                <div class="flex-1 lg:max-h-[480px] lg:overflow-y-auto nex-thin-scrollbar pr-1.5">
+                    <div class="relative border-l-2 border-[#ECE4E8] ml-4 space-y-4 pt-1 pb-1">
+                        @forelse($shipment->trackingEvents as $event)
+                            <div class="relative pl-7">
+                                @if($event->is_exception)
+                                    <div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-red-600 border-2 border-white shadow-sm"></div>
+                                @else
+                                    <div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-[#E04879] border-2 border-white shadow-sm"></div>
                                 @endif
-                                class="p-4 rounded-2xl border transition {{ $event->latitude && $event->longitude ? 'cursor-pointer hover:border-[#F29EC0]' : '' }} {{ $event->is_exception ? 'bg-red-50/50 border-red-200 text-red-900' : 'bg-[#FAF7F9] border-[#ECE4E8] text-[#4A2C35]' }}"
-                            >
-                                <div class="flex items-start justify-between gap-3">
-                                    <div class="flex items-center gap-2 flex-wrap min-w-0 flex-1">
-                                        <span class="text-xs font-bold uppercase tracking-wider {{ $event->is_exception ? 'text-red-700' : 'text-[#C93565]' }}">
-                                            {{ $event->event_type->label() }}
+
+                                <div
+                                    @if($event->latitude && $event->longitude)
+                                        onclick="window.focusCorridorPoint({{ (float) $event->latitude }}, {{ (float) $event->longitude }})"
+                                        role="button"
+                                        tabindex="0"
+                                        title="Focus map on this milestone"
+                                    @endif
+                                    class="p-4 rounded-2xl border transition {{ $event->latitude && $event->longitude ? 'cursor-pointer hover:border-[#F29EC0]' : '' }} {{ $event->is_exception ? 'bg-red-50/50 border-red-200 text-red-900' : 'bg-[#FAF7F9] border-[#ECE4E8] text-[#4A2C35]' }}"
+                                >
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="flex items-center gap-2 flex-wrap min-w-0 flex-1">
+                                            <span class="text-xs font-bold uppercase tracking-wider {{ $event->is_exception ? 'text-red-700' : 'text-[#C93565]' }}">
+                                                {{ $event->event_type->label() }}
+                                            </span>
+                                            @if($event->location)
+                                                <span class="text-xs font-semibold text-[#4A2C35]">&bull; {{ $event->location->name }} ({{ $event->location->city }}, {{ $event->location->country }})</span>
+                                            @endif
+                                        </div>
+                                        <span class="text-[11px] font-mono text-[#8C737B] whitespace-nowrap shrink-0">
+                                            {{ $event->occurred_at->format('d M Y, H:i') }} UTC
                                         </span>
-                                        @if($event->location)
-                                            <span class="text-xs font-semibold text-[#4A2C35]">&bull; {{ $event->location->name }} ({{ $event->location->city }}, {{ $event->location->country }})</span>
-                                        @endif
                                     </div>
-                                    <span class="text-[11px] font-mono text-[#8C737B] whitespace-nowrap shrink-0">
-                                        {{ $event->occurred_at->format('d M Y, H:i') }} UTC
-                                    </span>
+
+                                    <p class="text-xs mt-2 leading-relaxed {{ $event->is_exception ? 'text-red-800' : 'text-[#7D626B]' }}">
+                                        {{ $event->description }}
+                                    </p>
+
+                                    @if($event->latitude && $event->longitude)
+                                        <div class="mt-2 text-[11px] font-mono text-[#8C737B] flex flex-wrap items-center gap-3">
+                                            <span>GPS: {{ number_format($event->latitude, 6) }}, {{ number_format($event->longitude, 6) }}</span>
+                                            <a
+                                                href="https://www.openstreetmap.org/?mlat={{ $event->latitude }}&mlon={{ $event->longitude }}#map=12/{{ $event->latitude }}/{{ $event->longitude }}"
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                onclick="event.stopPropagation()"
+                                                class="text-[#C93565] hover:underline font-semibold whitespace-nowrap"
+                                            >
+                                                {{ __('shipments.show.open_in_osm') }}
+                                            </a>
+                                        </div>
+                                    @endif
                                 </div>
-
-                                <p class="text-xs mt-2 leading-relaxed {{ $event->is_exception ? 'text-red-800' : 'text-[#7D626B]' }}">
-                                    {{ $event->description }}
-                                </p>
-
-                                @if($event->latitude && $event->longitude)
-                                    <div class="mt-2 text-[11px] font-mono text-[#8C737B] flex flex-wrap items-center gap-3">
-                                        <span>GPS: {{ number_format($event->latitude, 6) }}, {{ number_format($event->longitude, 6) }}</span>
-                                        <a
-                                            href="https://www.openstreetmap.org/?mlat={{ $event->latitude }}&mlon={{ $event->longitude }}#map=12/{{ $event->latitude }}/{{ $event->longitude }}"
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            onclick="event.stopPropagation()"
-                                            class="text-[#C93565] hover:underline font-semibold whitespace-nowrap"
-                                        >
-                                            {{ __('shipments.show.open_in_osm') }}
-                                        </a>
-                                    </div>
-                                @endif
                             </div>
-                        </div>
-                    @empty
-                        <div class="pl-6 text-xs text-[#8C737B]">
-                            {{ __('shipments.show.no_milestones') }}
-                        </div>
-                    @endforelse
+                        @empty
+                            <div class="pl-6 text-xs text-[#8C737B]">
+                                {{ __('shipments.show.no_milestones') }}
+                            </div>
+                        @endforelse
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Right 5 Cols: Standalone Operator Milestone Form (Sticky on Desktop to Follow Timeline Scroll) -->
+        <!-- Right 5 Cols: Standalone Operator Milestone Form (Equal Height with Left Timeline Card) -->
         @if($canManageMilestone)
-            <div class="lg:col-span-5 lg:sticky lg:top-6">
-                <div class="nex-card p-6 space-y-4">
+            <div class="lg:col-span-5 flex flex-col">
+                <div class="nex-card p-6 flex flex-col justify-between h-full space-y-4">
                     <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#F5F0F3]">
                         <div>
                             <h2 class="text-base font-bold text-[#4A2C35]">{{ __('shipments.show.log_milestone_title') }}</h2>
@@ -412,81 +414,83 @@
                     </div>
 
                     @if($shipment->current_status === \App\Enums\ShipmentStatus::Delivered)
-                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-3">
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-3 my-auto">
                             <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                             <span>{{ __('shipments.show.delivered_terminal_notice') }}</span>
                         </div>
                     @else
-                        <form method="POST" action="{{ route('shipments.events.store', $shipment) }}" class="space-y-4">
+                        <form method="POST" action="{{ route('shipments.events.store', $shipment) }}" class="flex-1 flex flex-col justify-between space-y-4">
                             @csrf
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label for="status" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('shipments.show.target_lifecycle_status') }}</label>
-                                    <select id="status" name="status" required class="nex-input">
-                                        @foreach($statuses as $st)
-                                            <option value="{{ $st->value }}" {{ old('status', $shipment->current_status->value) === $st->value ? 'selected' : '' }}>
-                                                {{ $st->label() }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @error('status') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                            <div class="space-y-3.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="status" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('shipments.show.target_lifecycle_status') }}</label>
+                                        <select id="status" name="status" required class="nex-input">
+                                            @foreach($statuses as $st)
+                                                <option value="{{ $st->value }}" {{ old('status', $shipment->current_status->value) === $st->value ? 'selected' : '' }}>
+                                                    {{ $st->label() }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('status') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                                    </div>
+
+                                    <div>
+                                        <label for="event_type" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('shipments.show.milestone_event_type') }}</label>
+                                        <select id="event_type" name="event_type" required class="nex-input">
+                                            @foreach($eventTypes as $et)
+                                                <option value="{{ $et->value }}" {{ old('event_type') === $et->value ? 'selected' : '' }}>
+                                                    {{ $et->label() }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('event_type') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="location_id" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('shipments.show.waypoint_hub_port') }}</label>
+                                        <select id="location_id" name="location_id" class="nex-input">
+                                            <option value="">{{ __('shipments.show.select_waypoint') }}</option>
+                                            @foreach($locations as $loc)
+                                                <option value="{{ $loc->id }}" {{ old('location_id') == $loc->id ? 'selected' : '' }}>
+                                                    {{ $loc->name }} ({{ $loc->city }})
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('location_id') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                                    </div>
+
+                                    <div>
+                                        <label for="occurred_at" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('shipments.show.event_timestamp') }}</label>
+                                        <input type="datetime-local" id="occurred_at" name="occurred_at" value="{{ old('occurred_at', now()->format('Y-m-d\TH:i')) }}" required class="nex-input" />
+                                        @error('occurred_at') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="latitude" class="block text-xs font-semibold text-[#6E545D] mb-1.5 whitespace-nowrap">{{ __('shipments.show.latitude_opt') }}</label>
+                                        <input type="number" step="0.0000001" id="latitude" name="latitude" value="{{ old('latitude') }}" placeholder="e.g. 1.2644120" class="nex-input font-mono" />
+                                    </div>
+
+                                    <div>
+                                        <label for="longitude" class="block text-xs font-semibold text-[#6E545D] mb-1.5 whitespace-nowrap">{{ __('shipments.show.longitude_opt') }}</label>
+                                        <input type="number" step="0.0000001" id="longitude" name="longitude" value="{{ old('longitude') }}" placeholder="e.g. 103.8222180" class="nex-input font-mono" />
+                                    </div>
                                 </div>
 
                                 <div>
-                                    <label for="event_type" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('shipments.show.milestone_event_type') }}</label>
-                                    <select id="event_type" name="event_type" required class="nex-input">
-                                        @foreach($eventTypes as $et)
-                                            <option value="{{ $et->value }}" {{ old('event_type') === $et->value ? 'selected' : '' }}>
-                                                {{ $et->label() }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @error('event_type') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                                    <label for="description" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('shipments.show.milestone_desc') }}</label>
+                                    <textarea id="description" name="description" rows="3" required placeholder="{{ __('shipments.show.milestone_desc_placeholder') }}" class="nex-input">{{ old('description') }}</textarea>
+                                    @error('description') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
                                 </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label for="location_id" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('shipments.show.waypoint_hub_port') }}</label>
-                                    <select id="location_id" name="location_id" class="nex-input">
-                                        <option value="">{{ __('shipments.show.select_waypoint') }}</option>
-                                        @foreach($locations as $loc)
-                                            <option value="{{ $loc->id }}" {{ old('location_id') == $loc->id ? 'selected' : '' }}>
-                                                {{ $loc->name }} ({{ $loc->city }})
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @error('location_id') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
-                                </div>
-
-                                <div>
-                                    <label for="occurred_at" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('shipments.show.event_timestamp') }}</label>
-                                    <input type="datetime-local" id="occurred_at" name="occurred_at" value="{{ old('occurred_at', now()->format('Y-m-d\TH:i')) }}" required class="nex-input" />
-                                    @error('occurred_at') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label for="latitude" class="block text-xs font-semibold text-[#6E545D] mb-1.5 whitespace-nowrap">{{ __('shipments.show.latitude_opt') }}</label>
-                                    <input type="number" step="0.0000001" id="latitude" name="latitude" value="{{ old('latitude') }}" placeholder="e.g. 1.2644120" class="nex-input font-mono" />
-                                </div>
-
-                                <div>
-                                    <label for="longitude" class="block text-xs font-semibold text-[#6E545D] mb-1.5 whitespace-nowrap">{{ __('shipments.show.longitude_opt') }}</label>
-                                    <input type="number" step="0.0000001" id="longitude" name="longitude" value="{{ old('longitude') }}" placeholder="e.g. 103.8222180" class="nex-input font-mono" />
-                                </div>
-                            </div>
-
-                            <div>
-                                <label for="description" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('shipments.show.milestone_desc') }}</label>
-                                <textarea id="description" name="description" rows="3" required placeholder="{{ __('shipments.show.milestone_desc_placeholder') }}" class="nex-input">{{ old('description') }}</textarea>
-                                @error('description') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
                             </div>
 
                             <!-- Vertically Stacked Full-Width Exception Checkbox & Submit Button -->
-                            <div class="flex flex-col gap-4 pt-2 border-t border-[#F5F0F3]">
+                            <div class="flex flex-col gap-4 pt-3 border-t border-[#F5F0F3]">
                                 <label class="w-full flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF7F9] border border-[#ECE4E8] text-xs text-[#6E545D] cursor-pointer hover:border-[#F8C9DC] transition">
                                     <input type="checkbox" name="is_exception" value="1" {{ old('is_exception') ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded border-[#E6DCE1] text-red-600 focus:ring-red-500/20 shrink-0" />
                                     <span class="leading-relaxed">{{ __('shipments.show.mark_exception_event') }}</span>
@@ -502,175 +506,181 @@
         @endif
     </div>
 
-    <!-- ROW 2: 2-Column Balanced Split — Cargo Manifest Table (Left) + Operational Exceptions & Incidents (Right) -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6 items-start">
-        <!-- Left Col: Cargo Manifest Items Table -->
-        <div class="nex-card p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-sm font-bold text-[#4A2C35] uppercase tracking-wider">{{ __('shipments.show.manifest_title', ['count' => $shipment->items->count()]) }}</h2>
-                <span class="text-xs text-[#8C737B] whitespace-nowrap">{{ __('shipments.show.total_weight') }}: <strong class="text-[#4A2C35] font-mono">{{ number_format($shipment->weight_kg, 2) }} kg</strong></span>
-            </div>
+    <!-- ROW 2: Matching 12-Col Equal-Height Split — Cargo Manifest Table (7 Cols Left) + Operational Exceptions & Incidents (5 Cols Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-stretch">
+        <!-- Left 7 Cols: Cargo Manifest Items Table -->
+        <div class="lg:col-span-7 flex flex-col">
+            <div class="nex-card p-6 flex flex-col h-full space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F5F0F3]">
+                    <h2 class="text-sm font-bold text-[#4A2C35] uppercase tracking-wider">{{ __('shipments.show.manifest_title', ['count' => $shipment->items->count()]) }}</h2>
+                    <span class="px-3 py-1 rounded-full bg-[#FAF7F9] border border-[#ECE4E8] text-xs text-[#8C737B] whitespace-nowrap">{{ __('shipments.show.total_weight') }}: <strong class="text-[#4A2C35] font-mono">{{ number_format($shipment->weight_kg, 2) }} kg</strong></span>
+                </div>
 
-            <div class="overflow-x-auto rounded-2xl border border-[#ECE4E8]">
-                <table class="w-full text-left text-xs text-[#6E545D]">
-                    <thead class="bg-[#FAF7F9] text-[#7D626B] uppercase text-[10px] font-semibold border-b border-[#ECE4E8]">
-                        <tr>
-                            <th class="px-4 py-2.5 whitespace-nowrap">{{ __('shipments.show.col_number') }}</th>
-                            <th class="px-4 py-2.5">{{ __('shipments.show.col_description') }}</th>
-                            <th class="px-4 py-2.5 text-center whitespace-nowrap">{{ __('shipments.show.col_quantity') }}</th>
-                            <th class="px-4 py-2.5 text-right whitespace-nowrap">{{ __('shipments.show.col_net_weight') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[#F5F0F3]">
-                        @forelse($shipment->items as $idx => $item)
-                            <tr class="hover:bg-[#FDF2F6]/40 transition">
-                                <td class="px-4 py-3 font-mono text-[#8C737B] whitespace-nowrap">{{ $idx + 1 }}</td>
-                                <td class="px-4 py-3 font-semibold text-[#4A2C35]">{{ $item->description }}</td>
-                                <td class="px-4 py-3 text-center font-mono font-semibold text-[#6E545D] tabular-nums whitespace-nowrap">{{ number_format($item->quantity) }}</td>
-                                <td class="px-4 py-3 text-right font-mono font-semibold text-[#4A2C35] tabular-nums whitespace-nowrap">{{ number_format($item->weight_kg, 2) }} kg</td>
-                            </tr>
-                        @empty
+                <div class="overflow-x-auto rounded-2xl border border-[#ECE4E8] flex-1">
+                    <table class="w-full text-left text-xs text-[#6E545D]">
+                        <thead class="bg-[#FAF7F9] text-[#7D626B] uppercase text-[10px] font-semibold border-b border-[#ECE4E8]">
                             <tr>
-                                <td colspan="4" class="px-4 py-4 text-center text-[#8C737B]">{{ __('shipments.show.no_line_items') }}</td>
+                                <th class="px-4 py-3 whitespace-nowrap">{{ __('shipments.show.col_number') }}</th>
+                                <th class="px-4 py-3">{{ __('shipments.show.col_description') }}</th>
+                                <th class="px-4 py-3 text-center whitespace-nowrap">{{ __('shipments.show.col_quantity') }}</th>
+                                <th class="px-4 py-3 text-right whitespace-nowrap">{{ __('shipments.show.col_net_weight') }}</th>
                             </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-[#F5F0F3]">
+                            @forelse($shipment->items as $idx => $item)
+                                <tr class="hover:bg-[#FDF2F6]/40 transition">
+                                    <td class="px-4 py-3.5 align-middle font-mono text-[#8C737B] whitespace-nowrap">{{ $idx + 1 }}</td>
+                                    <td class="px-4 py-3.5 align-middle font-semibold text-[#4A2C35]">{{ $item->description }}</td>
+                                    <td class="px-4 py-3.5 align-middle text-center font-mono font-semibold text-[#6E545D] tabular-nums whitespace-nowrap">{{ number_format($item->quantity) }}</td>
+                                    <td class="px-4 py-3.5 align-middle text-right font-mono font-semibold text-[#4A2C35] tabular-nums whitespace-nowrap">{{ number_format($item->weight_kg, 2) }} kg</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-4 py-6 text-center text-[#8C737B]">{{ __('shipments.show.no_line_items') }}</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
-        <!-- Right Col: Operational Exceptions & Incident Management -->
-        <div class="nex-card p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h2 class="text-sm font-bold text-[#4A2C35] uppercase tracking-wider flex items-center gap-2">
-                        <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                        <span>{{ __('shipments.show.exceptions_title', ['count' => $shipment->exceptions->count()]) }}</span>
-                    </h2>
-                    <p class="text-xs text-[#8C737B] mt-0.5">{{ __('shipments.show.exceptions_subtitle') }}</p>
-                </div>
-                @if($shipment->exceptions->whereIn('status.value', ['OPEN', 'INVESTIGATING'])->isNotEmpty())
-                    <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
-                        {{ __('shipments.show.active_disruptions') }}
-                    </span>
-                @endif
-            </div>
-
-            <div class="space-y-3">
-                @forelse($shipment->exceptions as $exception)
-                    <div class="nex-inset p-4 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white text-[#4A2C35] border border-[#ECE4E8]">
-                                    {{ $exception->type->label() }}
-                                </span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $exception->severity->badgeClasses() }}">
-                                    {{ __('shipments.show.severity') }} {{ $exception->severity->value }}
-                                </span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $exception->status->badgeClasses() }}">
-                                    {{ __('common.labels.status') }}: {{ $exception->status->label() }}
-                                </span>
-                            </div>
-                            <div class="text-[11px] text-[#8C737B] font-mono whitespace-nowrap">
-                                {{ __('shipments.show.detected') }} {{ $exception->detected_at->format('d M Y, H:i') }}
-                                @if($exception->resolved_at)
-                                    &bull; <span class="text-emerald-700 font-semibold">{{ __('shipments.show.resolved_at', ['time' => $exception->resolved_at->format('d M Y, H:i')]) }}</span>
-                                @endif
-                            </div>
+        <!-- Right 5 Cols: Operational Exceptions & Incident Management -->
+        <div class="lg:col-span-5 flex flex-col">
+            <div class="nex-card p-6 flex flex-col justify-between h-full space-y-5">
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F5F0F3]">
+                        <div>
+                            <h2 class="text-sm font-bold text-[#4A2C35] uppercase tracking-wider flex items-center gap-2">
+                                <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                <span>{{ __('shipments.show.exceptions_title', ['count' => $shipment->exceptions->count()]) }}</span>
+                            </h2>
+                            <p class="text-xs text-[#8C737B] mt-0.5">{{ __('shipments.show.exceptions_subtitle') }}</p>
                         </div>
-
-                        <div class="text-xs text-[#6E545D] whitespace-pre-line leading-relaxed">
-                            {{ $exception->description }}
-                        </div>
-
-                        @if((auth()->user()->isAdmin() || auth()->user()->isOperator()) && $exception->status !== \App\Enums\ExceptionStatus::Resolved)
-                            <div class="pt-3 border-t border-[#ECE4E8] space-y-2">
-                                <span class="text-[11px] text-[#7D626B] font-medium block">{{ __('shipments.show.update_incident_lifecycle') }}</span>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    @if($exception->status === \App\Enums\ExceptionStatus::Open)
-                                        <form method="POST" action="{{ route('exceptions.status.update', $exception) }}">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="status" value="{{ \App\Enums\ExceptionStatus::Investigating->value }}">
-                                            <button type="submit" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
-                                                {{ __('shipments.show.mark_investigating') }}
-                                            </button>
-                                        </form>
-                                    @endif
-
-                                    <form method="POST" action="{{ route('exceptions.status.update', $exception) }}" class="flex flex-1 flex-wrap sm:flex-nowrap items-center gap-2 min-w-[220px]">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="hidden" name="status" value="{{ \App\Enums\ExceptionStatus::Resolved->value }}">
-                                        <input type="text" name="resolution_notes" placeholder="{{ __('shipments.show.resolution_notes_placeholder') }}" required
-                                            class="w-full sm:flex-1 px-3 py-1.5 rounded-full bg-white border border-[#ECE4E8] text-xs text-[#4A2C35] placeholder-zinc-400 focus:outline-none focus:border-emerald-500">
-                                        <button type="submit" class="w-full sm:w-auto px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer shrink-0 whitespace-nowrap">
-                                            {{ __('shipments.show.resolve_and_clear') }}
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
+                        @if($shipment->exceptions->whereIn('status.value', ['OPEN', 'INVESTIGATING'])->isNotEmpty())
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                                {{ __('shipments.show.active_disruptions') }}
+                            </span>
                         @endif
                     </div>
-                @empty
-                    <div class="nex-inset p-5 text-center text-xs text-[#8C737B]">
-                        {{ __('shipments.show.no_exceptions') }}
-                    </div>
-                @endforelse
-            </div>
 
-            @if(auth()->user()->isAdmin() || auth()->user()->isOperator())
-                <div class="pt-3 border-t border-[#F5F0F3]">
-                    <details class="group">
-                        <summary class="flex items-center justify-between gap-3 cursor-pointer text-xs font-bold uppercase tracking-wider text-[#9E224B] hover:text-[#C93565] py-1 list-none [&::-webkit-details-marker]:hidden">
-                            <span class="leading-snug">{{ __('shipments.show.flag_new_exception') }}</span>
-                            <span class="w-6 h-6 rounded-full bg-[#FDF2F6] text-[#9E224B] border border-[#F8C9DC] flex items-center justify-center shrink-0 group-open:rotate-180 transition">&darr;</span>
-                        </summary>
-                        <form action="{{ route('shipments.exceptions.store', $shipment) }}" method="POST" class="mt-4 nex-inset p-4 space-y-3">
-                            @csrf
-                            <div class="space-y-3">
-                                <div>
-                                    <label for="exc_type" class="block text-xs font-semibold text-[#6E545D] mb-1">{{ __('shipments.show.exception_category') }}</label>
-                                    <select id="exc_type" name="type" required class="nex-input bg-white">
-                                        @foreach(\App\Enums\ExceptionType::cases() as $typeCase)
-                                            <option value="{{ $typeCase->value }}">{{ $typeCase->label() }}</option>
-                                        @endforeach
-                                    </select>
+                    <div class="space-y-3">
+                        @forelse($shipment->exceptions as $exception)
+                            <div class="nex-inset p-4 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white text-[#4A2C35] border border-[#ECE4E8]">
+                                            {{ $exception->type->label() }}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $exception->severity->badgeClasses() }}">
+                                            {{ __('shipments.show.severity') }} {{ $exception->severity->value }}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $exception->status->badgeClasses() }}">
+                                            {{ __('common.labels.status') }}: {{ $exception->status->label() }}
+                                        </span>
+                                    </div>
+                                    <div class="text-[11px] text-[#8C737B] font-mono whitespace-nowrap">
+                                        {{ __('shipments.show.detected') }} {{ $exception->detected_at->format('d M Y, H:i') }}
+                                        @if($exception->resolved_at)
+                                            &bull; <span class="text-emerald-700 font-semibold">{{ __('shipments.show.resolved_at', ['time' => $exception->resolved_at->format('d M Y, H:i')]) }}</span>
+                                        @endif
+                                    </div>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="text-xs text-[#6E545D] whitespace-pre-line leading-relaxed">
+                                    {{ $exception->description }}
+                                </div>
+
+                                @if((auth()->user()->isAdmin() || auth()->user()->isOperator()) && $exception->status !== \App\Enums\ExceptionStatus::Resolved)
+                                    <div class="pt-3 border-t border-[#ECE4E8] space-y-2">
+                                        <span class="text-[11px] text-[#7D626B] font-medium block">{{ __('shipments.show.update_incident_lifecycle') }}</span>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            @if($exception->status === \App\Enums\ExceptionStatus::Open)
+                                                <form method="POST" action="{{ route('exceptions.status.update', $exception) }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="status" value="{{ \App\Enums\ExceptionStatus::Investigating->value }}">
+                                                    <button type="submit" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+                                                        {{ __('shipments.show.mark_investigating') }}
+                                                    </button>
+                                                </form>
+                                            @endif
+
+                                            <form method="POST" action="{{ route('exceptions.status.update', $exception) }}" class="flex flex-1 flex-wrap sm:flex-nowrap items-center gap-2 min-w-[220px]">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="{{ \App\Enums\ExceptionStatus::Resolved->value }}">
+                                                <input type="text" name="resolution_notes" placeholder="{{ __('shipments.show.resolution_notes_placeholder') }}" required
+                                                    class="w-full sm:flex-1 px-3 py-1.5 rounded-full bg-white border border-[#ECE4E8] text-xs text-[#4A2C35] placeholder-zinc-400 focus:outline-none focus:border-emerald-500">
+                                                <button type="submit" class="w-full sm:w-auto px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer shrink-0 whitespace-nowrap">
+                                                    {{ __('shipments.show.resolve_and_clear') }}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        @empty
+                            <div class="nex-inset p-5 text-center text-xs text-[#8C737B]">
+                                {{ __('shipments.show.no_exceptions') }}
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+
+                @if(auth()->user()->isAdmin() || auth()->user()->isOperator())
+                    <div class="pt-3 border-t border-[#F5F0F3]">
+                        <details class="group">
+                            <summary class="flex items-center justify-between gap-3 cursor-pointer text-xs font-bold uppercase tracking-wider text-[#9E224B] hover:text-[#C93565] py-1 list-none [&::-webkit-details-marker]:hidden">
+                                <span class="leading-snug">{{ __('shipments.show.flag_new_exception') }}</span>
+                                <span class="w-6 h-6 rounded-full bg-[#FDF2F6] text-[#9E224B] border border-[#F8C9DC] flex items-center justify-center shrink-0 group-open:rotate-180 transition">&darr;</span>
+                            </summary>
+                            <form action="{{ route('shipments.exceptions.store', $shipment) }}" method="POST" class="mt-4 nex-inset p-4 space-y-3">
+                                @csrf
+                                <div class="space-y-3">
                                     <div>
-                                        <label for="exc_severity" class="block text-xs font-semibold text-[#6E545D] mb-1">{{ __('shipments.show.severity_level') }}</label>
-                                        <select id="exc_severity" name="severity" required class="nex-input bg-white">
-                                            @foreach(\App\Enums\ExceptionSeverity::cases() as $severityCase)
-                                                <option value="{{ $severityCase->value }}" {{ $severityCase === \App\Enums\ExceptionSeverity::High ? 'selected' : '' }}>
-                                                    {{ $severityCase->label() }}
-                                                </option>
+                                        <label for="exc_type" class="block text-xs font-semibold text-[#6E545D] mb-1">{{ __('shipments.show.exception_category') }}</label>
+                                        <select id="exc_type" name="type" required class="nex-input bg-white">
+                                            @foreach(\App\Enums\ExceptionType::cases() as $typeCase)
+                                                <option value="{{ $typeCase->value }}">{{ $typeCase->label() }}</option>
                                             @endforeach
                                         </select>
                                     </div>
 
-                                    <div>
-                                        <label for="exc_detected_at" class="block text-xs font-semibold text-[#6E545D] mb-1">{{ __('shipments.show.detected_at_label') }}</label>
-                                        <input type="datetime-local" id="exc_detected_at" name="detected_at" value="{{ now()->format('Y-m-d\TH:i') }}" class="nex-input bg-white">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label for="exc_severity" class="block text-xs font-semibold text-[#6E545D] mb-1">{{ __('shipments.show.severity_level') }}</label>
+                                            <select id="exc_severity" name="severity" required class="nex-input bg-white">
+                                                @foreach(\App\Enums\ExceptionSeverity::cases() as $severityCase)
+                                                    <option value="{{ $severityCase->value }}" {{ $severityCase === \App\Enums\ExceptionSeverity::High ? 'selected' : '' }}>
+                                                        {{ $severityCase->label() }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <label for="exc_detected_at" class="block text-xs font-semibold text-[#6E545D] mb-1">{{ __('shipments.show.detected_at_label') }}</label>
+                                            <input type="datetime-local" id="exc_detected_at" name="detected_at" value="{{ now()->format('Y-m-d\TH:i') }}" class="nex-input bg-white">
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div>
-                                <label for="exc_description" class="block text-xs font-semibold text-[#6E545D] mb-1">{{ __('shipments.show.incident_desc_label') }}</label>
-                                <textarea id="exc_description" name="description" rows="2" required placeholder="{{ __('shipments.show.incident_desc_placeholder') }}" class="nex-input bg-white"></textarea>
-                            </div>
+                                <div>
+                                    <label for="exc_description" class="block text-xs font-semibold text-[#6E545D] mb-1">{{ __('shipments.show.incident_desc_label') }}</label>
+                                    <textarea id="exc_description" name="description" rows="2" required placeholder="{{ __('shipments.show.incident_desc_placeholder') }}" class="nex-input bg-white"></textarea>
+                                </div>
 
-                            <div class="flex justify-end">
-                                <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#C93565] hover:bg-[#b32956] text-white font-semibold text-xs shadow-sm transition cursor-pointer">
-                                    {{ __('shipments.show.log_exception_button') }}
-                                </button>
-                            </div>
-                        </form>
-                    </details>
-                </div>
-            @endif
+                                <div class="flex justify-end">
+                                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#C93565] hover:bg-[#b32956] text-white font-semibold text-xs shadow-sm transition cursor-pointer">
+                                        {{ __('shipments.show.log_exception_button') }}
+                                    </button>
+                                </div>
+                            </form>
+                        </details>
+                    </div>
+                @endif
+            </div>
         </div>
     </div>
 </div>
