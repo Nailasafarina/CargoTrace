@@ -89,49 +89,8 @@
     <!-- Top Section: Left Controls (5 Cols on XL) + Studio Cutaway Tractor & Cargo Bays (7 Cols on XL) -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
 
-        <!-- Left Column (5 Cols on XL): Mode Filter Circles, Active Carrier Card & Shipment Plannings -->
-        <div class="xl:col-span-5 space-y-3.5">
-            <!-- 3 Circular Mode Filter Buttons -->
-            <div class="flex items-center gap-2">
-                <button
-                    type="button"
-                    data-ws-filter="all"
-                    onclick="window.filterCargoWorkspace('all')"
-                    class="w-9 h-9 rounded-full bg-[#BE2B5B] text-white flex items-center justify-center shadow-2xs transition cursor-pointer"
-                    title="All Active Shipments"
-                    aria-label="All Active Shipments"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1" />
-                    </svg>
-                </button>
-                <button
-                    type="button"
-                    data-ws-filter="transit"
-                    onclick="window.filterCargoWorkspace('transit')"
-                    class="w-9 h-9 rounded-full bg-white border border-[#EFE6EA] text-[#6B6467] hover:text-[#BE2B5B] hover:bg-[#FCECF1] flex items-center justify-center transition cursor-pointer"
-                    title="Filter In Transit Cargo"
-                    aria-label="Filter In Transit Cargo"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                    </svg>
-                </button>
-                <button
-                    type="button"
-                    data-ws-filter="delayed"
-                    onclick="window.filterCargoWorkspace('delayed')"
-                    class="w-9 h-9 rounded-full bg-white border border-[#EFE6EA] text-[#6B6467] hover:text-[#BE2B5B] hover:bg-[#FCECF1] flex items-center justify-center transition cursor-pointer"
-                    title="Filter Delayed / Alerted Shipments"
-                    aria-label="Filter Delayed Shipments"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                    </svg>
-                </button>
-            </div>
-
+        <!-- Left Column (5 Cols on XL): Active Carrier Card & Shipment Plannings -->
+        <div class="xl:col-span-5 flex flex-col justify-between gap-3.5">
             <!-- Active Carrier / Vehicle Card (Spacious so Carrier Name & Shipment Code Never Truncate to 'CM...') -->
             <div class="bg-white rounded-2xl border border-[#EFE6EA] px-4 py-3.5 shadow-sm flex items-center justify-between gap-3">
                 <div class="min-w-0 flex-1">
@@ -902,37 +861,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 maxZoom: 6,
                 duration: 0.75,
             });
-        }
-    };
-
-    window.filterCargoWorkspace = function (mode) {
-        document.querySelectorAll('[data-ws-filter]').forEach(btn => {
-            const active = btn.getAttribute('data-ws-filter') === mode;
-            btn.classList.toggle('bg-[#C93565]', active);
-            btn.classList.toggle('text-white', active);
-            btn.classList.toggle('shadow-sm', active);
-            btn.classList.toggle('bg-white', !active);
-            btn.classList.toggle('text-[#6E545D]', !active);
-        });
-
-        let firstMatchedIdx = null;
-        document.querySelectorAll('[data-ws-row]').forEach(row => {
-            const status = row.getAttribute('data-ws-status');
-            const delayed = row.getAttribute('data-ws-delayed') === '1';
-            const idx = Number(row.getAttribute('data-ws-row'));
-
-            let show = true;
-            if (mode === 'transit') show = status === 'IN_TRANSIT';
-            if (mode === 'delayed') show = delayed;
-
-            row.classList.toggle('opacity-35', !show);
-            if (show && firstMatchedIdx === null) {
-                firstMatchedIdx = idx;
-            }
-        });
-
-        if (firstMatchedIdx !== null) {
-            window.selectCargoWorkspaceShipment(firstMatchedIdx);
         }
     };
 
