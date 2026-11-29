@@ -74,9 +74,10 @@ erDiagram
         datetime expected_departure_at
         datetime expected_arrival_at
         datetime estimated_arrival_at
-        string current_status "DRAFT, BOOKED, DISPATCHED, IN_TRANSIT, OUT_FOR_DELIVERY, DELIVERED, CANCELLED"
-        string delay_status "ON_TIME, DELAYED, CRITICAL_DELAY"
+        string current_status "CREATED, BOOKED, PICKED_UP, IN_TRANSIT, DELIVERED, CANCELLED"
+        string delay_status "ON_TIME, LOW, MEDIUM, HIGH"
         int delay_hours
+        string delay_reason
         bigint created_by FK
         datetime created_at
         datetime updated_at
