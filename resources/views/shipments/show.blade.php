@@ -354,8 +354,8 @@
                                 @endif
                                 class="p-4 rounded-2xl border transition {{ $event->latitude && $event->longitude ? 'cursor-pointer hover:border-[#F29EC0]' : '' }} {{ $event->is_exception ? 'bg-red-50/50 border-red-200 text-red-900' : 'bg-[#FAF7F9] border-[#ECE4E8] text-[#4A2C35]' }}"
                             >
-                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-                                    <div class="flex items-center gap-2 flex-wrap min-w-0">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-center gap-2 flex-wrap min-w-0 flex-1">
                                         <span class="text-xs font-bold uppercase tracking-wider {{ $event->is_exception ? 'text-red-700' : 'text-[#C93565]' }}">
                                             {{ $event->event_type->label() }}
                                         </span>
