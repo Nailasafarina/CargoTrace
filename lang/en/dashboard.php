@@ -135,6 +135,7 @@ return [
         'status_short' => [
             'loading' => 'Loading',
             'transit' => 'In Transit',
+            'bay_transit' => 'Transit',
             'delivered' => 'Delivered',
             'cancelled' => 'Cancelled',
         ],

@@ -135,6 +135,7 @@ return [
         'status_short' => [
             'loading' => 'Memuat',
             'transit' => 'Dalam Perjalanan',
+            'bay_transit' => 'Transit',
             'delivered' => 'Terkirim',
             'cancelled' => 'Dibatalkan',
         ],

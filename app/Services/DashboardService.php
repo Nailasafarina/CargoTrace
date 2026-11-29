@@ -305,6 +305,12 @@ class DashboardService
                     ShipmentStatus::Cancelled => __('dashboard.workspace.status_short.cancelled'),
                     default => __('dashboard.workspace.status_short.loading'),
                 },
+                'bay_status' => match ($sh->current_status) {
+                    ShipmentStatus::InTransit => __('dashboard.workspace.status_short.bay_transit'),
+                    ShipmentStatus::Delivered => __('dashboard.workspace.status_short.delivered'),
+                    ShipmentStatus::Cancelled => __('dashboard.workspace.status_short.cancelled'),
+                    default => __('dashboard.workspace.status_short.loading'),
+                },
                 'is_delayed' => $sh->delay_status !== DelayStatus::OnTime,
                 'delay_label' => $sh->delay_status->label(),
                 'delay_hours' => (int) ($sh->delay_hours ?? 0),

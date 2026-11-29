@@ -13,6 +13,7 @@
         'status_value' => 'IN_TRANSIT',
         'status_label' => __('shipments.status.in_transit'),
         'status_short' => __('dashboard.workspace.status_short.transit'),
+        'bay_status' => __('dashboard.workspace.status_short.bay_transit'),
         'is_delayed' => false,
         'delay_label' => 'On Time',
         'delay_hours' => 0,
@@ -237,16 +238,16 @@
                         type="button"
                         onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[$slot['idx']]) ? $slot['idx'] : 0 }})"
                         data-ws-bay="{{ isset($workspaceShipments[$slot['idx']]) ? $slot['idx'] : 0 }}"
-                        class="cargo-bay-hatch rounded-xl p-3 text-left flex flex-col justify-between h-28 border-[1.5px] {{ $slot['idx'] === 0 ? 'border-[#BE2B5B]' : 'border-[#EFE6EA]' }} shadow-2xs cursor-pointer"
+                        class="cargo-bay-hatch rounded-xl p-3 text-left flex flex-col justify-between h-28 border-[1.5px] {{ $slot['idx'] === 0 ? 'border-[#BE2B5B]' : 'border-[#EFE6EA]' }} shadow-2xs cursor-pointer overflow-hidden min-w-0"
                     >
-                        <div class="flex items-center justify-between w-full">
-                            <span class="text-xs font-bold text-[#1A1718]">{{ $slot['bay'] }}</span>
-                            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B6467] whitespace-nowrap">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $slot['sh']['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
-                                {{ $slot['sh']['status_short'] }}
+                        <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
+                            <span class="text-xs font-bold text-[#1A1718] shrink-0">{{ $slot['bay'] }}</span>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B6467] min-w-0">
+                                <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $slot['sh']['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
+                                <span class="text-[11px] truncate">{{ $slot['sh']['bay_status'] ?? $slot['sh']['status_short'] }}</span>
                             </span>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="text-xs text-[#6B6467] tabular-nums">{{ $slot['sh']['weight_formatted'] }}</div>
                             <div class="text-xs font-bold text-[#1A1718] whitespace-nowrap">{{ $slot['sh']['short_code'] }}</div>
                         </div>
@@ -278,13 +279,13 @@
                                         onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[1]) ? 1 : 0 }})"
                                         data-ws-bay="{{ isset($workspaceShipments[1]) ? 1 : 0 }}"
                                         data-bay-slot="A1"
-                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition cursor-pointer min-w-0"
+                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
                                     >
-                                        <div class="flex items-center justify-between w-full gap-1">
-                                            <span class="text-xs font-bold text-[#1A1718]">A1</span>
-                                            <span class="inline-flex items-center gap-1 text-[10px] font-medium text-[#6B6467] whitespace-nowrap">
+                                        <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
+                                            <span class="text-xs font-bold text-[#1A1718] shrink-0">A1</span>
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B6467] min-w-0">
                                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA1['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
-                                                <span>{{ $bayA1['status_short'] }}</span>
+                                                <span class="text-[11px] truncate">{{ $bayA1['bay_status'] ?? $bayA1['status_short'] }}</span>
                                             </span>
                                         </div>
                                         <div class="min-w-0">
@@ -296,11 +297,11 @@
                                     <!-- Top Row: Bay A2 (Add Slot) -->
                                     <a
                                         href="{{ $createUrl }}"
-                                        class="group relative h-[96px] rounded-xl bg-white p-2.5 flex flex-col justify-between border-[1.5px] border-[#BE2B5B] hover:border-[#E04879] shadow-2xs transition min-w-0"
+                                        class="group relative h-[96px] rounded-xl bg-white p-2.5 flex flex-col justify-between border-[1.5px] border-[#BE2B5B] hover:border-[#E04879] shadow-2xs transition overflow-hidden min-w-0"
                                         title="{{ $canCreateShipment ? __('dashboard.workspace.new_shipment') : __('dashboard.workspace.all_shipments') }}"
                                     >
-                                        <div class="flex items-center justify-between w-full">
-                                            <span class="text-xs font-bold text-[#1A1718]">A2</span>
+                                        <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
+                                            <span class="text-xs font-bold text-[#1A1718] shrink-0">A2</span>
                                         </div>
                                         <div class="flex items-center justify-center my-auto">
                                             <span class="w-8 h-8 rounded-full bg-[#BE2B5B] group-hover:bg-[#A0224B] text-white flex items-center justify-center text-base font-normal shadow-sm transition-transform group-hover:scale-105">
@@ -316,13 +317,13 @@
                                         onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[2]) ? 2 : 0 }})"
                                         data-ws-bay="{{ isset($workspaceShipments[2]) ? 2 : 0 }}"
                                         data-bay-slot="A3"
-                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition cursor-pointer min-w-0"
+                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
                                     >
-                                        <div class="flex items-center justify-between w-full gap-1">
-                                            <span class="text-xs font-bold text-[#1A1718]">A3</span>
-                                            <span class="inline-flex items-center gap-1 text-[10px] font-medium text-[#6B6467] whitespace-nowrap">
+                                        <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
+                                            <span class="text-xs font-bold text-[#1A1718] shrink-0">A3</span>
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B6467] min-w-0">
                                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA3['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
-                                                <span>{{ $bayA3['status_short'] }}</span>
+                                                <span class="text-[11px] truncate">{{ $bayA3['bay_status'] ?? $bayA3['status_short'] }}</span>
                                             </span>
                                         </div>
                                         <div class="min-w-0">
@@ -334,14 +335,14 @@
                                     <!-- Bottom Row: Bay A4 (Auxiliary Add Slot) -->
                                     <a
                                         href="{{ $createUrl }}"
-                                        class="group relative h-[96px] rounded-xl bg-white p-2.5 flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition min-w-0"
+                                        class="group relative h-[96px] rounded-xl bg-white p-2.5 flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition overflow-hidden min-w-0"
                                         title="{{ $canCreateShipment ? __('dashboard.workspace.new_shipment') : __('dashboard.workspace.all_shipments') }}"
                                     >
-                                        <div class="flex items-center justify-between w-full gap-1">
-                                            <span class="text-xs font-bold text-[#1A1718]">A4</span>
-                                            <span class="inline-flex items-center gap-1 text-[10px] font-medium text-[#6B6467] whitespace-nowrap">
+                                        <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
+                                            <span class="text-xs font-bold text-[#1A1718] shrink-0">A4</span>
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B6467] min-w-0">
                                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 bg-[#10B981]"></span>
-                                                <span>{{ __('dashboard.workspace.ready') }}</span>
+                                                <span class="text-[11px] truncate">{{ __('dashboard.workspace.ready') }}</span>
                                             </span>
                                         </div>
                                         <div class="flex items-center justify-center my-auto">
@@ -358,13 +359,13 @@
                                         onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[3]) ? 3 : 0 }})"
                                         data-ws-bay="{{ isset($workspaceShipments[3]) ? 3 : 0 }}"
                                         data-bay-slot="A5"
-                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition cursor-pointer min-w-0"
+                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
                                     >
-                                        <div class="flex items-center justify-between w-full gap-1">
-                                            <span class="text-xs font-bold text-[#1A1718]">A5</span>
-                                            <span class="inline-flex items-center gap-1 text-[10px] font-medium text-[#6B6467] whitespace-nowrap">
+                                        <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
+                                            <span class="text-xs font-bold text-[#1A1718] shrink-0">A5</span>
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B6467] min-w-0">
                                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA5['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
-                                                <span>{{ $bayA5['status_short'] }}</span>
+                                                <span class="text-[11px] truncate">{{ $bayA5['bay_status'] ?? $bayA5['status_short'] }}</span>
                                             </span>
                                         </div>
                                         <div class="min-w-0">
@@ -373,7 +374,7 @@
                                         </div>
                                     </button>
 
-                                    <!-- Bottom Row: Bay A6 (Active Bay: Cardboard Boxes Scaled & Positioned Top-Right so Full Weight & SHP Code Display Unclipped) -->
+                                    <!-- Bottom Row: Bay A6 (Active Bay: Cardboard Boxes Scaled & Positioned slightly lower so Status & SHP Code Never Overlap) -->
                                     <button
                                         type="button"
                                         onclick="window.selectCargoWorkspaceShipment(0)"
@@ -381,18 +382,18 @@
                                         data-bay-slot="A6"
                                         class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-[#BE2B5B] shadow-xs transition cursor-pointer overflow-hidden min-w-0"
                                     >
-                                        <div class="flex items-center justify-between w-full gap-1 relative z-10">
-                                            <span class="text-xs font-extrabold text-[#BE2B5B]">A6</span>
-                                            <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#1A1718] whitespace-nowrap">
+                                        <div class="flex items-center justify-between gap-1.5 min-w-0 w-full relative z-10">
+                                            <span class="text-xs font-extrabold text-[#BE2B5B] shrink-0">A6</span>
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1A1718] min-w-0">
                                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA6['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
-                                                <span>{{ $bayA6['status_short'] }}</span>
+                                                <span class="text-[11px] truncate">{{ $bayA6['bay_status'] ?? $bayA6['status_short'] }}</span>
                                             </span>
                                         </div>
 
                                         <img
                                             src="{{ asset('images/cargo-boxes.png') }}"
                                             alt="Stacked cargo boxes"
-                                            class="absolute right-1.5 top-5 w-[28px] h-[24px] object-contain pointer-events-none select-none drop-shadow-[0_4px_8px_rgba(120,75,35,0.16)]"
+                                            class="absolute right-2 top-8 w-[26px] h-[22px] object-contain pointer-events-none select-none drop-shadow-[0_4px_8px_rgba(120,75,35,0.16)]"
                                         />
 
                                         <div class="relative z-10 min-w-0">
