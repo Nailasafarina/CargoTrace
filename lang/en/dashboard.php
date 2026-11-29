@@ -132,6 +132,12 @@ return [
         'route' => 'Route',
         'status' => 'Status',
         'ready' => 'Ready',
+        'status_short' => [
+            'loading' => 'Loading',
+            'transit' => 'In Transit',
+            'delivered' => 'Delivered',
+            'cancelled' => 'Cancelled',
+        ],
         'shipment_info' => 'Shipment Informations',
         'coordinator' => 'Coordinator',
         'carrier_id' => 'Carrier ID',

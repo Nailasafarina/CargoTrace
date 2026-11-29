@@ -7,12 +7,12 @@
     $workspaceShipments = $metrics['workspace_shipments'] ?? [];
     $firstShipment = $workspaceShipments[0] ?? [
         'id' => 0,
-        'bay' => 'A9',
+        'bay' => 'A6',
         'number' => 'CT-CORRIDOR-01',
         'short_code' => 'SHP - 0001',
         'status_value' => 'IN_TRANSIT',
-        'status_label' => 'In Transit',
-        'status_short' => 'Transit',
+        'status_label' => __('shipments.status.in_transit'),
+        'status_short' => __('dashboard.workspace.status_short.transit'),
         'is_delayed' => false,
         'delay_label' => 'On Time',
         'delay_hours' => 0,
@@ -25,7 +25,7 @@
         'carrier_code' => 'CAR-201',
         'operator_name' => 'Operations Lead',
         'customer_name' => 'Consignee',
-        'dock_label' => 'Bay A9',
+        'dock_label' => 'Bay A6',
         'started_time' => 'Scheduled',
         'current_event_time' => '—',
         'eta_formatted' => 'Scheduled',
@@ -54,12 +54,12 @@
     $createUrl = $canCreateShipment ? route('shipments.create') : route('shipments.index');
     $thresholdHours = $metrics['delay_threshold_hours'] ?? 24;
 
-    // Assign real DB shipments into the bay slots (A9 active primary slot, A1, A3, A8, A10)
-    $bayA9 = $workspaceShipments[0] ?? $firstShipment;
+    // Assign real DB shipments into the bay slots (A1, A2, A3 on top row; A4, A5, A6 on bottom row)
+    $bayA6 = $workspaceShipments[0] ?? $firstShipment;
     $bayA1 = $workspaceShipments[1] ?? $firstShipment;
     $bayA3 = $workspaceShipments[2] ?? $firstShipment;
-    $bayA8 = $workspaceShipments[3] ?? $firstShipment;
-    $bayA10 = $workspaceShipments[4] ?? $bayA3;
+    $bayA5 = $workspaceShipments[3] ?? $firstShipment;
+    $bayA4 = $workspaceShipments[4] ?? $bayA3;
 
     // Real DB telemetry series for the Operational Telemetry bar chart (11 vertical bars)
     $statusData = $metrics['status_chart']['data'] ?? [1, 2, 1, 4, 3, 0];
@@ -137,7 +137,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <span id="ws-carrier-title" class="text-sm font-extrabold text-[#1A1718] leading-snug">{{ $firstShipment['carrier_name'] }}</span>
                         <span id="ws-top-status-pill" class="px-2.5 py-0.5 rounded-full bg-[#FCECF1] text-[#BE2B5B] text-[10px] font-bold whitespace-nowrap shrink-0">
-                            {{ strtolower($firstShipment['status_label']) }}
+                            {{ $firstShipment['status_label'] }}
                         </span>
                     </div>
                     <div id="ws-carrier-sub" class="text-xs text-[#6B6467] font-mono mt-1">
@@ -232,7 +232,7 @@
         <div class="xl:col-span-7 min-w-0 flex flex-col justify-center h-full">
             <!-- Mobile Compact Cargo Bays Grid (< lg) -->
             <div class="grid grid-cols-2 gap-3 lg:hidden">
-                @foreach([['bay' => 'A9', 'idx' => 0, 'sh' => $bayA9], ['bay' => 'A1', 'idx' => 1, 'sh' => $bayA1], ['bay' => 'A3', 'idx' => 2, 'sh' => $bayA3], ['bay' => 'A8', 'idx' => 3, 'sh' => $bayA8]] as $slot)
+                @foreach([['bay' => 'A1', 'idx' => 1, 'sh' => $bayA1], ['bay' => 'A3', 'idx' => 2, 'sh' => $bayA3], ['bay' => 'A5', 'idx' => 3, 'sh' => $bayA5], ['bay' => 'A6', 'idx' => 0, 'sh' => $bayA6]] as $slot)
                     <button
                         type="button"
                         onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[$slot['idx']]) ? $slot['idx'] : 0 }})"
@@ -248,7 +248,7 @@
                         </div>
                         <div>
                             <div class="text-xs text-[#6B6467] tabular-nums">{{ $slot['sh']['weight_formatted'] }}</div>
-                            <div class="text-sm font-bold text-[#1A1718] truncate">{{ $slot['sh']['short_code'] }}</div>
+                            <div class="text-xs font-bold text-[#1A1718] whitespace-nowrap">{{ $slot['sh']['short_code'] }}</div>
                         </div>
                     </button>
                 @endforeach
@@ -269,7 +269,7 @@
 
                         <!-- Metallic Cutaway Cargo Container Box Seated Flush on Fifth Wheel & Chassis (Zero Horizontal Clipping) -->
                         <div class="flex-1 min-w-0 relative z-20 -ml-[174px] pb-[63px]">
-                            <!-- Metallic Outer Container Shell (3 Columns Fully Visible: A1, A2, A3 on Top & A7, A8, A9 on Bottom) -->
+                            <!-- Metallic Outer Container Shell (3 Columns Fully Visible: A1, A2, A3 on Top & A4, A5, A6 on Bottom) -->
                             <div class="bg-[#EFE9ED] border-[3px] border-[#9CA3AF] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.85),0_12px_24px_-10px_rgba(31,23,27,0.12)] rounded-xl p-3">
                                 <div class="grid grid-cols-3 gap-2.5">
                                     <!-- Top Row: Bay A1 -->
@@ -289,7 +289,7 @@
                                         </div>
                                         <div class="min-w-0">
                                             <div class="text-[11px] text-[#6B6467] font-normal tabular-nums leading-tight">{{ $bayA1['weight_formatted'] }}</div>
-                                            <div class="text-xs font-extrabold text-[#1A1718] tracking-tight mt-0.5 truncate">{{ $bayA1['short_code'] }}</div>
+                                            <div class="text-xs font-bold text-[#1A1718] tracking-tight mt-0.5 whitespace-nowrap">{{ $bayA1['short_code'] }}</div>
                                         </div>
                                     </button>
 
@@ -327,18 +327,18 @@
                                         </div>
                                         <div class="min-w-0">
                                             <div class="text-[11px] text-[#6B6467] font-normal tabular-nums leading-tight">{{ $bayA3['weight_formatted'] }}</div>
-                                            <div class="text-xs font-extrabold text-[#1A1718] tracking-tight mt-0.5 truncate">{{ $bayA3['short_code'] }}</div>
+                                            <div class="text-xs font-bold text-[#1A1718] tracking-tight mt-0.5 whitespace-nowrap">{{ $bayA3['short_code'] }}</div>
                                         </div>
                                     </button>
 
-                                    <!-- Bottom Row: Bay A7 (Auxiliary Add Slot) -->
+                                    <!-- Bottom Row: Bay A4 (Auxiliary Add Slot) -->
                                     <a
                                         href="{{ $createUrl }}"
                                         class="group relative h-[96px] rounded-xl bg-white p-2.5 flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition min-w-0"
                                         title="{{ $canCreateShipment ? __('dashboard.workspace.new_shipment') : __('dashboard.workspace.all_shipments') }}"
                                     >
                                         <div class="flex items-center justify-between w-full gap-1">
-                                            <span class="text-xs font-bold text-[#1A1718]">A7</span>
+                                            <span class="text-xs font-bold text-[#1A1718]">A4</span>
                                             <span class="inline-flex items-center gap-1 text-[10px] font-medium text-[#6B6467] whitespace-nowrap">
                                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 bg-[#10B981]"></span>
                                                 <span>{{ __('dashboard.workspace.ready') }}</span>
@@ -352,52 +352,52 @@
                                         <div class="h-0.5"></div>
                                     </a>
 
-                                    <!-- Bottom Row: Bay A8 -->
+                                    <!-- Bottom Row: Bay A5 -->
                                     <button
                                         type="button"
                                         onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[3]) ? 3 : 0 }})"
                                         data-ws-bay="{{ isset($workspaceShipments[3]) ? 3 : 0 }}"
-                                        data-bay-slot="A8"
+                                        data-bay-slot="A5"
                                         class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition cursor-pointer min-w-0"
                                     >
                                         <div class="flex items-center justify-between w-full gap-1">
-                                            <span class="text-xs font-bold text-[#1A1718]">A8</span>
+                                            <span class="text-xs font-bold text-[#1A1718]">A5</span>
                                             <span class="inline-flex items-center gap-1 text-[10px] font-medium text-[#6B6467] whitespace-nowrap">
-                                                <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA8['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
-                                                <span>{{ $bayA8['status_short'] }}</span>
+                                                <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA5['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
+                                                <span>{{ $bayA5['status_short'] }}</span>
                                             </span>
                                         </div>
                                         <div class="min-w-0">
-                                            <div class="text-[11px] text-[#6B6467] font-normal tabular-nums leading-tight">{{ $bayA8['weight_formatted'] }}</div>
-                                            <div class="text-xs font-extrabold text-[#1A1718] tracking-tight mt-0.5 truncate">{{ $bayA8['short_code'] }}</div>
+                                            <div class="text-[11px] text-[#6B6467] font-normal tabular-nums leading-tight">{{ $bayA5['weight_formatted'] }}</div>
+                                            <div class="text-xs font-bold text-[#1A1718] tracking-tight mt-0.5 whitespace-nowrap">{{ $bayA5['short_code'] }}</div>
                                         </div>
                                     </button>
 
-                                    <!-- Bottom Row: Bay A9 (Active Bay: Cardboard Boxes Scaled & Positioned Top-Right/Middle-Right so Weight & Code at Bottom-Left Never Overlap) -->
+                                    <!-- Bottom Row: Bay A6 (Active Bay: Cardboard Boxes Scaled & Positioned Top-Right so Full Weight & SHP Code Display Unclipped) -->
                                     <button
                                         type="button"
                                         onclick="window.selectCargoWorkspaceShipment(0)"
                                         data-ws-bay="0"
-                                        data-bay-slot="A9"
+                                        data-bay-slot="A6"
                                         class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-[#BE2B5B] shadow-xs transition cursor-pointer overflow-hidden min-w-0"
                                     >
                                         <div class="flex items-center justify-between w-full gap-1 relative z-10">
-                                            <span class="text-xs font-extrabold text-[#BE2B5B]">A9</span>
+                                            <span class="text-xs font-extrabold text-[#BE2B5B]">A6</span>
                                             <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#1A1718] whitespace-nowrap">
-                                                <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA9['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
-                                                <span>{{ $bayA9['status_short'] }}</span>
+                                                <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA6['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
+                                                <span>{{ $bayA6['status_short'] }}</span>
                                             </span>
                                         </div>
 
                                         <img
                                             src="{{ asset('images/cargo-boxes.png') }}"
                                             alt="Stacked cargo boxes"
-                                            class="absolute right-1.5 top-6 w-[38px] h-[32px] object-contain pointer-events-none select-none drop-shadow-[0_4px_8px_rgba(120,75,35,0.16)]"
+                                            class="absolute right-1.5 top-5 w-[28px] h-[24px] object-contain pointer-events-none select-none drop-shadow-[0_4px_8px_rgba(120,75,35,0.16)]"
                                         />
 
-                                        <div class="relative z-10 pr-8 min-w-0">
-                                            <div class="text-[11px] text-[#6B6467] font-normal tabular-nums leading-tight">{{ $bayA9['weight_formatted'] }}</div>
-                                            <div class="text-xs font-extrabold text-[#1A1718] tracking-tight mt-0.5 truncate">{{ $bayA9['short_code'] }}</div>
+                                        <div class="relative z-10 min-w-0">
+                                            <div class="text-[11px] text-[#6B6467] font-normal tabular-nums leading-tight">{{ $bayA6['weight_formatted'] }}</div>
+                                            <div class="text-xs font-bold text-[#1A1718] tracking-tight mt-0.5 whitespace-nowrap">{{ $bayA6['short_code'] }}</div>
                                         </div>
                                     </button>
                                 </div>
@@ -557,7 +557,7 @@
                         </a>
                     </div>
                     <span id="ws-tracking-status" class="px-2.5 py-1 rounded-full bg-[#FCECF1] text-[#BE2B5B] border border-[#F8C9DC] text-[10px] font-bold whitespace-nowrap shrink-0">
-                        {{ strtolower($firstShipment['status_label']) }}
+                        {{ $firstShipment['status_label'] }}
                     </span>
                 </div>
 
@@ -962,7 +962,7 @@ document.addEventListener('DOMContentLoaded', function () {
         };
 
         setText('ws-carrier-title', sh.carrier_name);
-        setText('ws-top-status-pill', String(sh.status_label).toLowerCase());
+        setText('ws-top-status-pill', String(sh.status_label));
         setText('ws-carrier-sub', `${sh.carrier_code} \u2022 ${sh.number}`);
         setHref('ws-directory-link', sh.show_url);
 
@@ -985,7 +985,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         setText('ws-tracking-number', `#${sh.number}`);
         setHref('ws-tracking-number', sh.show_url);
-        setText('ws-tracking-status', String(sh.status_label).toLowerCase());
+        setText('ws-tracking-status', String(sh.status_label));
         setText('ws-track-current', `${sh.current_city}, ${sh.current_country}`);
         setText('ws-track-departure', `${sh.origin_city}, ${sh.origin_country}`);
         setText('ws-track-arrival', `${sh.dest_city}, ${sh.dest_country}`);

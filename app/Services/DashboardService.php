@@ -248,7 +248,7 @@ class DashboardService
      */
     protected function formatWorkspaceShipments(Collection $shipments, ?User $actor = null): array
     {
-        $bays = ['A9', 'A1', 'A3', 'A8', 'A10', 'A4'];
+        $bays = ['A6', 'A1', 'A3', 'A5', 'A2', 'A4'];
 
         return $shipments->values()->map(function (Shipment $sh, int $idx) use ($bays, $actor) {
             $latestEvent = $sh->trackingEvents->sortByDesc('occurred_at')->first();
@@ -300,10 +300,10 @@ class DashboardService
                 'status_value' => $sh->current_status->value,
                 'status_label' => $sh->current_status->label(),
                 'status_short' => match ($sh->current_status) {
-                    ShipmentStatus::InTransit => 'Transit',
-                    ShipmentStatus::Delivered => 'Delivered',
-                    ShipmentStatus::Cancelled => 'Cancelled',
-                    default => 'Loading',
+                    ShipmentStatus::InTransit => __('dashboard.workspace.status_short.transit'),
+                    ShipmentStatus::Delivered => __('dashboard.workspace.status_short.delivered'),
+                    ShipmentStatus::Cancelled => __('dashboard.workspace.status_short.cancelled'),
+                    default => __('dashboard.workspace.status_short.loading'),
                 },
                 'is_delayed' => $sh->delay_status !== DelayStatus::OnTime,
                 'delay_label' => $sh->delay_status->label(),
@@ -317,7 +317,7 @@ class DashboardService
                 'carrier_code' => ($sh->carrier?->code ?? 'CAR').'-'.(200 + ($sh->id % 99)),
                 'operator_name' => $sh->creator?->name ?? $sh->customer?->name ?? 'Operations Lead',
                 'customer_name' => $sh->customer?->name ?? 'Consignee',
-                'dock_label' => 'Bay '.($bays[$idx] ?? 'A9'),
+                'dock_label' => 'Bay '.($bays[$idx] ?? 'A6'),
                 'started_time' => $sh->expected_departure_at ? $sh->expected_departure_at->format('d M, H:i') : 'Scheduled',
                 'current_event_time' => $latestEvent?->occurred_at?->format('d M Y, H:i') ?? ($sh->updated_at?->format('d M Y, H:i') ?? '—'),
                 'eta_formatted' => ($sh->estimated_arrival_at ?? $sh->expected_arrival_at)?->format('d M Y, H:i') ?? 'Scheduled',

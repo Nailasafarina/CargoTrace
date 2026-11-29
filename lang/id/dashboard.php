@@ -132,6 +132,12 @@ return [
         'route' => 'Rute',
         'status' => 'Status',
         'ready' => 'Siap',
+        'status_short' => [
+            'loading' => 'Memuat',
+            'transit' => 'Dalam Perjalanan',
+            'delivered' => 'Terkirim',
+            'cancelled' => 'Dibatalkan',
+        ],
         'shipment_info' => 'Informasi Pengiriman',
         'coordinator' => 'Koordinator',
         'carrier_id' => 'ID Armada',
