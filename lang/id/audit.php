@@ -34,4 +34,13 @@ return [
 
     'system_actor' => 'Sistem / Tugas Latar Belakang',
     'empty' => 'Tidak ada jejak audit ditemukan yang cocok dengan kriteria pencarian.',
+    'actions' => [
+        'created' => 'DIBUAT',
+        'updated' => 'DIPERBARUI',
+        'deleted' => 'DIHAPUS',
+        'status_updated' => 'STATUS DIPERBARUI',
+        'exception_logged' => 'MASALAH DICATAT',
+        'exception_resolved' => 'MASALAH DISELESAIKAN',
+        'setting_updated' => 'PENGATURAN DIPERBARUI',
+    ],
 ];

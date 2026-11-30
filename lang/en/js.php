@@ -16,6 +16,13 @@ return [
         'location' => 'Location',
         'drag_marker_hint' => 'Drag pin to adjust GPS coordinates',
         'tile_error' => 'Map tiles could not be loaded.',
+        'layer_osm' => 'OpenStreetMap Standard',
+        'layer_esri' => 'Clean Map (Esri Street)',
+        'departure' => 'Departure',
+        'arrival' => 'Arrival',
+        'recorded' => 'Recorded',
+        'milestone' => 'Milestone',
+        'ctrl_scroll_hint' => 'Use Ctrl + scroll to zoom the map',
     ],
 
     'charts' => [
@@ -29,6 +36,8 @@ return [
         'medium' => 'Medium Delay',
         'high' => 'High Delay',
         'shipments_count' => 'Shipments Count',
+        'assigned_shipments' => 'Assigned Shipments',
+        'no_exceptions' => 'No Exceptions',
     ],
 
     'geocoding' => [

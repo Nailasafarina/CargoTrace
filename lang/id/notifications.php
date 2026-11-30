@@ -10,6 +10,15 @@ return [
     'read_status' => 'Dibaca',
     'open_shipment' => 'Buka Pengiriman',
 
+    'types' => [
+        'STATUS_UPDATED' => 'STATUS DIPERBARUI',
+        'DELAY_DETECTED' => 'KETERLAMBATAN TERDETEKSI',
+        'EXCEPTION_LOGGED' => 'MASALAH DICATAT',
+        'EXCEPTION_RESOLVED' => 'MASALAH DISELESAIKAN',
+        'EXCEPTION_ALERT' => 'PERINGATAN MASALAH',
+        'MILESTONE_LOGGED' => 'MILESTONE DICATAT',
+    ],
+
     'empty' => [
         'title' => 'Tidak Ada Notifikasi',
         'description' => 'Anda tidak memiliki notifikasi atau peringatan operasional saat ini.',

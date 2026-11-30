@@ -818,10 +818,14 @@ document.addEventListener('DOMContentLoaded', function () {
         attribution: 'Tiles &copy; Esri'
     });
 
+    const i18nLeaflet = window.i18n?.leaflet || {};
+    const osmLabel = i18nLeaflet.layer_osm || 'OpenStreetMap Standard';
+    const esriLabel = i18nLeaflet.layer_esri || 'Clean Map (Esri Street)';
+
     LRef.control.layers(
         {
-            'OpenStreetMap Standard': osmStandardLayer,
-            'Clean Map (Esri Street)': esriStreetLayer,
+            [osmLabel]: osmStandardLayer,
+            [esriLabel]: esriStreetLayer,
         },
         null,
         { position: 'topright', collapsed: true }
@@ -876,7 +880,7 @@ document.addEventListener('DOMContentLoaded', function () {
         originMarker.bindTooltip(`
             <div class="px-2 py-1 text-left leading-tight">
                 <div class="text-[11px] font-extrabold text-[#1A1718]">${escapeHtml(mapData.origin.name)}</div>
-                <div class="text-[10px] font-medium text-[#6B6467]">${escapeHtml(mapData.origin.city)}, ${escapeHtml(mapData.origin.country)} &bull; <span class="text-[#BE2B5B] font-bold uppercase">Origin</span></div>
+                <div class="text-[10px] font-medium text-[#6B6467]">${escapeHtml(mapData.origin.city)}, ${escapeHtml(mapData.origin.country)} &bull; <span class="text-[#BE2B5B] font-bold uppercase">${escapeHtml(window.i18n?.leaflet?.origin || 'Origin')}</span></div>
             </div>
         `, { direction: 'top', offset: [0, -14], opacity: 0.98, className: 'cargotrace-leaflet-tooltip' });
 
@@ -918,11 +922,11 @@ document.addEventListener('DOMContentLoaded', function () {
             marker.bindPopup(`
                 <div class="text-xs space-y-1">
                     <span class="text-[10px] font-bold uppercase tracking-wider ${wp.is_exception ? 'text-red-400' : 'text-[#EC6E9B]'} block">
-                        Milestone #${index + 1}: ${escapeHtml(wp.status)}
+                        ${escapeHtml(window.i18n?.leaflet?.milestone || 'Milestone')} #${index + 1}: ${escapeHtml(wp.status)}
                     </span>
                     <strong class="text-white block">${escapeHtml(wp.location_name)}</strong>
                     <p class="text-zinc-300 text-[11px] leading-relaxed">${escapeHtml(wp.description)}</p>
-                    <span class="font-mono text-[10px] text-zinc-400 block mt-1">Recorded: ${escapeHtml(wp.occurred_at)}</span>
+                    <span class="font-mono text-[10px] text-zinc-400 block mt-1">${escapeHtml(window.i18n?.leaflet?.recorded || 'Recorded')}: ${escapeHtml(wp.occurred_at)}</span>
                 </div>
             `);
 
@@ -944,7 +948,7 @@ document.addEventListener('DOMContentLoaded', function () {
         destMarker.bindTooltip(`
             <div class="px-2 py-1 text-left leading-tight">
                 <div class="text-[11px] font-extrabold text-[#1A1718]">${escapeHtml(mapData.destination.name)}</div>
-                <div class="text-[10px] font-medium text-[#6B6467]">${escapeHtml(mapData.destination.city)}, ${escapeHtml(mapData.destination.country)} &bull; <span class="text-emerald-700 font-bold uppercase">Destination</span></div>
+                <div class="text-[10px] font-medium text-[#6B6467]">${escapeHtml(mapData.destination.city)}, ${escapeHtml(mapData.destination.country)} &bull; <span class="text-emerald-700 font-bold uppercase">${escapeHtml(window.i18n?.leaflet?.destination || 'Destination')}</span></div>
             </div>
         `, { direction: 'top', offset: [0, -14], opacity: 0.98, className: 'cargotrace-leaflet-tooltip' });
 

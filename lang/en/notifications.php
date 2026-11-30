@@ -10,6 +10,15 @@ return [
     'read_status' => 'Read',
     'open_shipment' => 'Open Shipment',
 
+    'types' => [
+        'STATUS_UPDATED' => 'STATUS_UPDATED',
+        'DELAY_DETECTED' => 'DELAY_DETECTED',
+        'EXCEPTION_LOGGED' => 'EXCEPTION_LOGGED',
+        'EXCEPTION_RESOLVED' => 'EXCEPTION_RESOLVED',
+        'EXCEPTION_ALERT' => 'EXCEPTION_ALERT',
+        'MILESTONE_LOGGED' => 'MILESTONE_LOGGED',
+    ],
+
     'empty' => [
         'title' => 'No Notifications',
         'description' => 'You have no operational notifications or alerts at this time.',

@@ -186,7 +186,7 @@
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider {{ is_null($notif->read_at) ? 'bg-[#FCE5EE] text-[#9E224B] border border-[#F8C9DC]' : 'bg-white border border-[#ECE4E8] text-[#6E545D]' }}">
-                                    {{ $notif->type }}
+                                    {{ __('notifications.types.' . $notif->type) !== 'notifications.types.' . $notif->type ? __('notifications.types.' . $notif->type) : $notif->type }}
                                 </span>
                                 @if(is_null($notif->read_at))
                                     <span class="w-1.5 h-1.5 rounded-full bg-[#E04879]"></span>

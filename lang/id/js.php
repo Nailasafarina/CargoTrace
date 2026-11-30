@@ -16,6 +16,13 @@ return [
         'location' => 'Lokasi',
         'drag_marker_hint' => 'Geser pin untuk menyesuaikan koordinat GPS',
         'tile_error' => 'Petak peta tidak dapat dimuat.',
+        'layer_osm' => 'Peta Standar (OpenStreetMap)',
+        'layer_esri' => 'Peta Bersih (Esri Street)',
+        'departure' => 'Keberangkatan',
+        'arrival' => 'Kedatangan',
+        'recorded' => 'Dicatat',
+        'milestone' => 'Milestone',
+        'ctrl_scroll_hint' => 'Gunakan Ctrl + scroll untuk zoom peta',
     ],
 
     'charts' => [
@@ -29,6 +36,8 @@ return [
         'medium' => 'Terlambat Sedang',
         'high' => 'Terlambat Tinggi',
         'shipments_count' => 'Jumlah Pengiriman',
+        'assigned_shipments' => 'Pengiriman Ditugaskan',
+        'no_exceptions' => 'Tidak Ada Masalah',
     ],
 
     'geocoding' => [
