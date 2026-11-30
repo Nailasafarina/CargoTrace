@@ -96,56 +96,109 @@
     @endif
 
     <!-- 4-Card Spacious 2x2 Summary Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Card 1: Rute & Muatan (Route & Cargo) -->
-        <div class="bg-white rounded-2xl border border-pink-100/80 shadow-sm p-6 flex flex-col justify-between">
+    @php
+        $departureDate = $shipment->expected_departure_at;
+        $arrivalDate = $shipment->estimated_arrival_at ?? $shipment->expected_arrival_at;
+        $transitDays = ($departureDate && $arrivalDate)
+            ? max(1, (int) round(abs($arrivalDate->diffInHours($departureDate)) / 24))
+            : null;
+    @endphp
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        <!-- Card 1: Rute & Muatan (Route & Cargo) — Logistics Manifest / Boarding Pass Style -->
+        <div class="bg-white rounded-2xl border border-pink-100/80 shadow-sm p-6 h-full flex flex-col justify-between">
             <div>
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-[#FCECF1] text-[#BE2B5B] flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                <!-- Header with Left Pink Icon + Title & Right Carrier Code Badge -->
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-[#FCECF1] text-[#BE2B5B] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                        </div>
+                        <h2 class="text-base font-semibold text-slate-800">{{ __('shipments.show.corridor_routing_waypoints') }}</h2>
                     </div>
-                    <h2 class="text-base font-semibold text-slate-800">{{ __('shipments.show.corridor_routing_waypoints') }}</h2>
+                    <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-100 whitespace-nowrap">
+                        [{{ $shipment->carrier->code }}]
+                    </span>
                 </div>
 
-                <!-- Route Origin -> Destination Progress -->
-                <div class="mt-5">
-                    <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                        <span class="text-[#BE2B5B]">{{ __('shipments.show.origin_port') }}</span>
-                        <span class="text-emerald-700">{{ __('shipments.show.destination_port') }}</span>
+                <!-- Route Section (Top) — Modern Maritime Boarding Pass Layout -->
+                <div class="mt-5 grid grid-cols-12 items-center gap-2 sm:gap-3">
+                    <!-- Left: Origin Port -->
+                    <div class="col-span-4 text-left min-w-0">
+                        <span class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#BE2B5B]">
+                            {{ __('shipments.show.origin_port') }}
+                        </span>
+                        <div class="text-base sm:text-lg font-bold text-slate-900 leading-tight mt-0.5 truncate" title="{{ $shipment->originLocation->name }}">
+                            {{ $shipment->originLocation->city }}
+                        </div>
+                        <div class="text-[11px] sm:text-xs text-slate-500 font-mono mt-1 whitespace-nowrap">
+                            {{ $departureDate ? $departureDate->format('d M, H:i') : '—' }}
+                        </div>
                     </div>
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="text-sm font-bold text-slate-800" title="{{ $shipment->originLocation->name }}">{{ $shipment->originLocation->city }}</span>
-                        <div class="flex-1 h-2 rounded-full route-track-hatch relative flex items-center justify-center">
-                            <span class="w-5 h-5 rounded-full bg-[#BE2B5B] text-white flex items-center justify-center shadow-xs">
-                                <svg class="w-2.5 h-2.5 ml-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+
+                    <!-- Center: Dashed Maritime Track + Duration Pill -->
+                    <div class="col-span-4 flex items-center justify-center">
+                        <div class="w-full relative flex items-center justify-center">
+                            <div class="w-full border-t-2 border-dashed border-pink-200"></div>
+                            <span class="absolute left-0 w-2.5 h-2.5 rounded-full bg-[#BE2B5B] ring-4 ring-pink-50"></span>
+                            <span class="absolute right-0 w-2.5 h-2.5 rounded-full bg-emerald-600 ring-4 ring-emerald-50"></span>
+                            <span class="relative z-10 bg-pink-50 border border-pink-200 text-pink-700 text-xs font-medium px-3 py-1 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs">
+                                <svg class="w-3.5 h-3.5 text-[#BE2B5B] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 17h18M5 17l-2-6h18l-2 6M8 11V7a1 1 0 011-1h6a1 1 0 011 1v4" />
+                                </svg>
+                                @if($transitDays)
+                                    <span>{{ __('shipments.show.transit_days', ['days' => $transitDays]) }}</span>
+                                @endif
                             </span>
                         </div>
-                        <span class="text-sm font-bold text-slate-800 text-right" title="{{ $shipment->destinationLocation->name }}">{{ $shipment->destinationLocation->city }}</span>
                     </div>
-                    <div class="flex items-center justify-between text-xs text-slate-500 font-mono mt-2">
-                        <span>{{ $shipment->expected_departure_at->format('d M, H:i') }}</span>
-                        <span>{{ ($shipment->estimated_arrival_at ?? $shipment->expected_arrival_at)->format('d M, H:i') }}</span>
+
+                    <!-- Right: Destination Port -->
+                    <div class="col-span-4 text-right min-w-0">
+                        <span class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                            {{ __('shipments.show.destination_port') }}
+                        </span>
+                        <div class="text-base sm:text-lg font-bold text-slate-900 leading-tight mt-0.5 truncate" title="{{ $shipment->destinationLocation->name }}">
+                            {{ $shipment->destinationLocation->city }}
+                        </div>
+                        <div class="text-[11px] sm:text-xs text-slate-500 font-mono mt-1 whitespace-nowrap">
+                            {{ $arrivalDate ? $arrivalDate->format('d M, H:i') : '—' }}
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 4 Clean Inline Specs without Nested Gray Boxes -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-slate-100 pt-4 mt-5 text-xs">
-                <div>
-                    <span class="text-slate-400 block text-[11px]">{{ __('shipments.show.commodity') }}</span>
-                    <span class="font-semibold text-slate-800 block mt-0.5 leading-snug">{{ $shipment->cargo_type }}</span>
+            <!-- Waybill Dashed Divider -->
+            <div class="border-t border-dashed border-pink-200/80 my-5"></div>
+
+            <!-- Cargo Details Section (Bottom) -->
+            <div>
+                <!-- Row 1: Full-Width Commodity Box -->
+                <div class="bg-slate-50/80 border border-slate-100 rounded-xl px-4 py-3 flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 rounded-lg bg-[#FCECF1] text-[#BE2B5B] flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <span class="text-slate-400 block text-[11px] leading-none">{{ __('shipments.show.commodity') }}</span>
+                        <span class="font-semibold text-slate-800 text-xs sm:text-sm block mt-1 leading-snug">{{ $shipment->cargo_type }}</span>
+                    </div>
                 </div>
-                <div>
-                    <span class="text-slate-400 block text-[11px]">{{ __('shipments.show.total_weight') }}</span>
-                    <span class="font-semibold text-slate-800 block mt-0.5 font-mono tabular-nums">{{ number_format($shipment->weight_kg, 0) }} kg</span>
-                </div>
-                <div>
-                    <span class="text-slate-400 block text-[11px]">{{ __('shipments.show.volume') }}</span>
-                    <span class="font-semibold text-slate-800 block mt-0.5 font-mono tabular-nums">{{ number_format($shipment->volume_cbm, 1) }} CBM</span>
-                </div>
-                <div>
-                    <span class="text-slate-400 block text-[11px]">{{ __('shipments.show.carrier') }}</span>
-                    <span class="font-bold text-[#BE2B5B] block mt-0.5 font-mono">[{{ $shipment->carrier->code }}]</span>
+
+                <!-- Row 2: 3 Equal Columns (Weight | Volume | Carrier) -->
+                <div class="grid grid-cols-3 gap-3 text-xs">
+                    <div class="bg-slate-50/80 border border-slate-100 rounded-xl px-3.5 py-2.5 min-w-0">
+                        <span class="text-slate-400 block text-[11px]">{{ __('shipments.show.total_weight') }}</span>
+                        <span class="font-bold text-slate-800 block mt-0.5 font-mono tabular-nums whitespace-nowrap">{{ number_format($shipment->weight_kg, 0) }} kg</span>
+                    </div>
+                    <div class="bg-slate-50/80 border border-slate-100 rounded-xl px-3.5 py-2.5 min-w-0">
+                        <span class="text-slate-400 block text-[11px]">{{ __('shipments.show.volume') }}</span>
+                        <span class="font-bold text-slate-800 block mt-0.5 font-mono tabular-nums whitespace-nowrap">{{ number_format($shipment->volume_cbm, 1) }} CBM</span>
+                    </div>
+                    <div class="bg-slate-50/80 border border-slate-100 rounded-xl px-3.5 py-2.5 min-w-0">
+                        <span class="text-slate-400 block text-[11px]">{{ __('shipments.show.carrier') }}</span>
+                        <span class="font-bold text-[#BE2B5B] block mt-0.5 font-mono whitespace-nowrap">[{{ $shipment->carrier->code }}]</span>
+                    </div>
                 </div>
             </div>
         </div>

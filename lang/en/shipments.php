@@ -126,6 +126,7 @@ return [
         'pending_departure' => 'Pending Departure',
         'booking_initiated' => 'Booking Initiated',
         'corridor_routing_waypoints' => 'Route & Cargo',
+        'transit_days' => ':days days',
         'origin_port' => 'Origin Port',
         'etd' => 'ETD:',
         'ocean_transit_corridor' => 'Ocean Transit Corridor',
