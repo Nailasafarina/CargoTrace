@@ -126,6 +126,7 @@ return [
         'pending_departure' => 'Menunggu Keberangkatan',
         'booking_initiated' => 'Pemesanan Dimulai',
         'corridor_routing_waypoints' => 'Rute & Muatan',
+        'transit_days' => ':days hari',
         'origin_port' => 'Pelabuhan Asal',
         'etd' => 'ETD:',
         'ocean_transit_corridor' => 'Koridor Transit Samudra',
