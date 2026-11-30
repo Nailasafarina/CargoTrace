@@ -28,7 +28,7 @@ class ShipmentExceptionController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $query = ShipmentException::with(['shipment.carrier', 'shipment.customer', 'creator', 'resolver']);
+        $query = ShipmentException::with(['shipment.carrier', 'shipment.customer', 'creator']);
 
         if ($user->isCustomer()) {
             $query->whereHas('shipment', fn ($q) => $q->where('customer_id', $user->id));
