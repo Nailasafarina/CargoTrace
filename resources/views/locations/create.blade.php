@@ -69,15 +69,15 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                 <div>
-                    <label for="latitude" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('locations.fields.latitude') }} (Decimal -90 to +90) *</label>
+                    <label for="latitude" class="block text-xs font-semibold text-[#6E545D] mb-1.5 whitespace-nowrap truncate">{{ __('locations.fields.latitude') }} (-90..+90) *</label>
                     <input type="number" step="0.0000001" id="latitude" name="latitude" value="{{ old('latitude') }}" required class="nex-input text-sm py-2.5 font-mono" placeholder="51.9500300" />
                     @error('latitude') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label for="longitude" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('locations.fields.longitude') }} (Decimal -180 to +180) *</label>
+                    <label for="longitude" class="block text-xs font-semibold text-[#6E545D] mb-1.5 whitespace-nowrap truncate">{{ __('locations.fields.longitude') }} (-180..+180) *</label>
                     <input type="number" step="0.0000001" id="longitude" name="longitude" value="{{ old('longitude') }}" required class="nex-input text-sm py-2.5 font-mono" placeholder="4.1333400" />
                     @error('longitude') <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
                 </div>

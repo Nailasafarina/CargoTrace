@@ -279,7 +279,7 @@
                                     <!-- Top Row: Bay A2 (Add Slot) -->
                                     <a
                                         href="{{ $createUrl }}"
-                                        class="group relative h-[96px] rounded-xl bg-white p-2.5 flex flex-col justify-between border-[1.5px] border-[#BE2B5B] hover:border-pink-400 hover:shadow-md shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
+                                        class="group relative h-[96px] rounded-xl bg-white p-2.5 flex flex-col justify-between border-[1.5px] border-dashed border-[#F8C9DC] hover:border-pink-400 hover:shadow-md shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
                                         title="{{ $canCreateShipment ? __('dashboard.workspace.new_shipment') : __('dashboard.workspace.all_shipments') }}"
                                     >
                                         <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">

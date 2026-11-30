@@ -20,11 +20,11 @@ return [
         'action' => 'Aksi',
         'target_entity' => 'Entitas Sasaran',
         'ip_address' => 'Alamat IP',
-        'diff' => 'Perubahan Data / Diff',
+        'diff' => 'Perubahan Data',
     ],
 
     'diff_modal' => [
-        'inspect_button' => 'Periksa Diff &darr;',
+        'inspect_button' => 'Periksa Data &darr;',
         'snapshot_title' => 'Snapshot Audit: :entity #:id',
         'snapshot_subtitle' => 'Aksi: :action pada :time UTC',
         'previous_state' => 'Kondisi Sebelumnya',
@@ -42,5 +42,8 @@ return [
         'exception_logged' => 'MASALAH DICATAT',
         'exception_resolved' => 'MASALAH DISELESAIKAN',
         'setting_updated' => 'PENGATURAN DIPERBARUI',
+        'SHIPMENT_CREATED' => 'PENGIRIMAN DIBUAT',
+        'USER_CREATED' => 'PENGGUNA DIBUAT',
+        'USER_ROLE_UPDATED' => 'PERAN DIPERBARUI',
     ],
 ];

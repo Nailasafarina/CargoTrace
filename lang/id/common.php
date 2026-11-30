@@ -2,15 +2,17 @@
 
 return [
     'app_name' => 'CargoTrace',
-    'brand_tagline' => 'Platform Pelacakan & Logistik Maritim Real-time Perusahaan',
+    'brand_tagline' => 'Platform Pelacakan & Logistik Maritim Waktu-Nyata Perusahaan',
 
     'navigation' => [
         'home' => 'Beranda',
         'dashboard' => 'Dasbor',
         'shipments' => 'Pengiriman',
+        'exceptions' => 'Pengecualian',
         'carriers' => 'Operator',
         'locations' => 'Lokasi',
         'notifications' => 'Notifikasi',
+        'users' => 'Pengguna',
         'audit_logs' => 'Jejak Audit',
         'settings' => 'Pengaturan',
         'login' => 'Masuk',

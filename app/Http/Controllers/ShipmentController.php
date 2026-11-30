@@ -59,9 +59,34 @@ class ShipmentController extends Controller
             $query->where('current_status', $status);
         }
 
-        // Filter by delay
+        // Filter by delay (normalized across canonical LOW/MEDIUM/HIGH buckets and legacy aliases)
         if ($delay = $request->input('delay_status')) {
-            $query->where('delay_status', $delay);
+            match ($delay) {
+                DelayStatus::OnTime->value => $query->where('delay_status', DelayStatus::OnTime->value),
+                DelayStatus::Low->value => $query->where(function ($q) {
+                    $q->where('delay_status', DelayStatus::Low->value)
+                        ->orWhere(function ($sub) {
+                            $sub->where('delay_status', '!=', DelayStatus::OnTime->value)
+                                ->whereBetween('delay_hours', [1, 6]);
+                        });
+                }),
+                DelayStatus::Medium->value => $query->where(function ($q) {
+                    $q->where('delay_status', DelayStatus::Medium->value)
+                        ->orWhere(function ($sub) {
+                            $sub->where('delay_status', '!=', DelayStatus::OnTime->value)
+                                ->whereBetween('delay_hours', [7, 24]);
+                        });
+                }),
+                DelayStatus::High->value, DelayStatus::CriticalDelay->value => $query->where(function ($q) {
+                    $q->whereIn('delay_status', [DelayStatus::High->value, DelayStatus::CriticalDelay->value])
+                        ->orWhere(function ($sub) {
+                            $sub->where('delay_status', '!=', DelayStatus::OnTime->value)
+                                ->where('delay_hours', '>', 24);
+                        });
+                }),
+                DelayStatus::Delayed->value => $query->where('delay_status', '!=', DelayStatus::OnTime->value),
+                default => $query->where('delay_status', $delay),
+            };
         }
 
         // Filter by carrier
@@ -98,7 +123,12 @@ class ShipmentController extends Controller
         $carriers = Carrier::where('is_active', true)->orderBy('name')->get();
         $locations = Location::orderBy('name')->get();
         $statuses = ShipmentStatus::cases();
-        $delayStatuses = DelayStatus::cases();
+        $delayStatuses = [
+            DelayStatus::OnTime,
+            DelayStatus::Low,
+            DelayStatus::Medium,
+            DelayStatus::High,
+        ];
 
         return view('shipments.index', compact(
             'shipments',
@@ -156,19 +186,25 @@ class ShipmentController extends Controller
             'customer',
             'creator',
             'items',
-            'trackingEvents' => fn ($q) => $q->orderBy('occurred_at', 'asc')->with('location'),
+            'trackingEvents.location',
             'exceptions',
         ]);
 
-        $latestEvent = $shipment->trackingEvents->last();
-        $currentLocation = $latestEvent?->location ?? $shipment->originLocation;
+        // Sort chronologically (oldest -> newest) regardless of default model relation ordering
+        $chronologicalEvents = $shipment->trackingEvents->sortBy('occurred_at')->values();
+        $nonExceptionEvents = $chronologicalEvents->where('is_exception', false)->values();
+
+        // Latest actual positional event (prefer non-exception milestone for physical position if shipment is not yet at destination)
+        $latestPositionalEvent = $nonExceptionEvents->last() ?? $chronologicalEvents->last();
+        $latestEvent = $chronologicalEvents->last();
+        $currentLocation = $latestPositionalEvent?->location ?? $shipment->originLocation;
         $locations = Location::orderBy('country')->orderBy('name')->get();
         $statuses = ShipmentStatus::cases();
         $eventTypes = TrackingEventType::cases();
 
         // 1. Fetch live contextual weather for current position if GPS coordinates available
-        $weatherLat = $latestEvent?->latitude ?? $currentLocation?->latitude;
-        $weatherLon = $latestEvent?->longitude ?? $currentLocation?->longitude;
+        $weatherLat = $latestPositionalEvent?->latitude ?? $currentLocation?->latitude;
+        $weatherLon = $latestPositionalEvent?->longitude ?? $currentLocation?->longitude;
 
         $weather = ($weatherLat !== null && $weatherLon !== null)
             ? $this->weatherService->getWeather((float) $weatherLat, (float) $weatherLon)
@@ -203,18 +239,43 @@ class ShipmentController extends Controller
             ]
             : null;
 
-        $waypoints = $shipment->trackingEvents
+        $lastKnownLat = $originCoords['lat'] ?? null;
+        $lastKnownLng = $originCoords['lng'] ?? null;
+        $lastKnownLocName = $originCoords['name'] ?? 'Maritime Corridor';
+
+        $waypoints = $chronologicalEvents
             ->filter(fn ($e) => $e->latitude !== null && $e->longitude !== null)
-            ->map(fn ($e) => [
-                'id' => $e->id,
-                'lat' => (float) $e->latitude,
-                'lng' => (float) $e->longitude,
-                'status' => $e->event_type->label(),
-                'description' => $e->description,
-                'occurred_at' => $e->occurred_at->format('d M Y, H:i').' UTC',
-                'is_exception' => (bool) $e->is_exception,
-                'location_name' => $e->location?->name ?? 'Maritime Corridor',
-            ])
+            ->map(function ($e) use ($shipment, $destinationCoords, &$lastKnownLat, &$lastKnownLng, &$lastKnownLocName) {
+                $lat = (float) $e->latitude;
+                $lng = (float) $e->longitude;
+                $locName = $e->location?->name ?? 'Maritime Corridor';
+
+                // Prevent mid-transit exception alert events seeded with destination coordinates from looping the polyline prematurely to destination
+                $matchesDest = $destinationCoords !== null
+                    && abs($lat - $destinationCoords['lat']) < 0.01
+                    && abs($lng - $destinationCoords['lng']) < 0.01;
+
+                if ($e->is_exception && $matchesDest && $shipment->current_status !== ShipmentStatus::Delivered && $lastKnownLat !== null && $lastKnownLng !== null) {
+                    $lat = $lastKnownLat;
+                    $lng = $lastKnownLng;
+                    $locName = $lastKnownLocName;
+                } else {
+                    $lastKnownLat = $lat;
+                    $lastKnownLng = $lng;
+                    $lastKnownLocName = $locName;
+                }
+
+                return [
+                    'id' => $e->id,
+                    'lat' => $lat,
+                    'lng' => $lng,
+                    'status' => $e->event_type->label(),
+                    'description' => $e->description,
+                    'occurred_at' => $e->occurred_at->format('d M Y, H:i').' UTC',
+                    'is_exception' => (bool) $e->is_exception,
+                    'location_name' => $locName,
+                ];
+            })
             ->values()
             ->all();
 

@@ -745,14 +745,17 @@ class ShipmentSeeder extends Seeder
                 ]);
 
                 // Also log a tracking event representing the exception
+                $exceptionLoc = ($data['status'] === ShipmentStatus::InTransit && $exData['type'] !== ExceptionType::CustomsHold)
+                    ? $colombo
+                    : $data['destination'];
                 TrackingEvent::create([
                     'shipment_id' => $shipment->id,
-                    'location_id' => $data['destination']->id,
+                    'location_id' => $exceptionLoc->id,
                     'event_type' => TrackingEventType::ExceptionAlert,
                     'is_exception' => true,
                     'occurred_at' => $detectedAt,
-                    'latitude' => $data['destination']->latitude,
-                    'longitude' => $data['destination']->longitude,
+                    'latitude' => $exceptionLoc->latitude,
+                    'longitude' => $exceptionLoc->longitude,
                     'description' => "[{$exData['type']->value}] {$exData['description']}",
                     'created_by' => $operator->id,
                 ]);

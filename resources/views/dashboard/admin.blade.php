@@ -355,7 +355,16 @@ document.addEventListener('DOMContentLoaded', function () {
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                x: { grid: { display: false }, ticks: { color: '#71717a' } },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#71717a',
+                        callback: function (value) {
+                            const lbl = String(this.getLabelForValue(value) ?? '');
+                            return lbl.length > 14 ? lbl.slice(0, 13) + '…' : lbl;
+                        }
+                    }
+                },
                 y: { grid: { color: '#f5f0f3' }, ticks: { precision: 0, color: '#71717a' }, beginAtZero: true }
             }
         }
@@ -379,7 +388,16 @@ document.addEventListener('DOMContentLoaded', function () {
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                x: { grid: { display: false }, ticks: { color: '#71717a' } },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#71717a',
+                        callback: function (value) {
+                            const lbl = String(this.getLabelForValue(value) ?? '');
+                            return lbl.length > 14 ? lbl.slice(0, 13) + '…' : lbl;
+                        }
+                    }
+                },
                 y: { grid: { color: '#f5f0f3' }, ticks: { precision: 0, color: '#71717a' }, beginAtZero: true }
             }
         }

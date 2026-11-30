@@ -78,7 +78,7 @@
                         <span class="text-xs font-bold uppercase tracking-wider text-amber-800">{{ __('shipments.show.active_operational_exception') }}</span>
                         <span class="font-bold text-[#4A2C35] text-sm">{{ $activeException->type->label() }}</span>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-300">
-                            {{ __('shipments.show.severity') }} {{ $activeException->severity->value }}
+                            {{ __('shipments.show.severity') }} {{ $activeException->severity->label() }}
                         </span>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white text-[#6E545D] border border-zinc-200">
                             {{ $activeException->status->label() }}

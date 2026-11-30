@@ -39,7 +39,7 @@
                     </div>
 
                     <div>
-                        <label for="customer_id" class="block text-xs font-semibold text-[#6E545D] mb-1.5">{{ __('shipments.form.customer_account') }}</label>
+                        <label for="customer_id" class="block text-xs font-semibold text-[#6E545D] mb-1.5 truncate" title="{{ __('shipments.form.customer_account') }}">{{ __('shipments.form.customer_account') }}</label>
                         <select id="customer_id" name="customer_id" required class="nex-input">
                             <option value="">{{ __('shipments.form.select_customer') }}</option>
                             @foreach($customers as $cust)
@@ -179,7 +179,7 @@
         <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
             <div class="nex-card p-6 space-y-4">
                 <div class="flex items-center justify-between gap-2">
-                    <h2 class="text-sm font-bold text-[#4A2C35]">{{ __('shipments.form.booking_info') }}</h2>
+                    <h2 class="text-sm font-bold text-[#4A2C35]">{{ app()->getLocale() === 'id' ? 'Ringkasan Disposisi Kargo' : 'Cargo Dispatch Summary' }}</h2>
                     <img src="{{ asset('images/fleet-truck-mini.png') }}" alt="Dispatch preview" class="w-20 h-10 object-contain shrink-0 select-none" />
                 </div>
 
@@ -188,7 +188,7 @@
                 </div>
 
                 <div class="nex-inset p-4 space-y-2 text-xs text-[#7D626B]">
-                    <p>{{ __('shipments.form.manifest_desc') }}</p>
+                    <p>{{ __('shipments.subtitle') }}</p>
                 </div>
 
                 <div class="space-y-2 pt-2">
