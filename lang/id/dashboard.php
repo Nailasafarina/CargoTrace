@@ -146,6 +146,8 @@ return [
         'departure' => 'Keberangkatan',
         'arrival' => 'Kedatangan',
         'view_details' => 'Lihat Detail',
+        'inspect_shipment_tooltip' => 'Lihat Detail Pengiriman',
+        'view_timeline_tooltip' => 'Lihat Lini Masa Pelacakan',
         'edit_shipment' => 'Ubah Muatan',
         'timeline' => 'Lini Masa',
         'tracking_details' => 'Detail Pelacakan',

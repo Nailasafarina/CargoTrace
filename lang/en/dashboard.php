@@ -146,6 +146,8 @@ return [
         'departure' => 'Departure',
         'arrival' => 'Arrival',
         'view_details' => 'View Details',
+        'inspect_shipment_tooltip' => 'View Shipment Details',
+        'view_timeline_tooltip' => 'View Tracking Timeline',
         'edit_shipment' => 'Edit Shipment',
         'timeline' => 'Timeline',
         'tracking_details' => 'Tracking Details',
