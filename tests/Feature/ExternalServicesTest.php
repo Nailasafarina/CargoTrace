@@ -298,12 +298,11 @@ class ExternalServicesTest extends TestCase
         $response = $this->actingAs($operator)->get(route('shipments.show', $shipment));
 
         $response->assertStatus(200);
-        $response->assertSee('Interactive Global Corridor');
-        $response->assertSee('Telemetry Map');
+        $response->assertSee('Shipment Route Map');
         $response->assertSee('OpenStreetMap Tiles');
         $response->assertSee('id="shipment-corridor-map"', false);
         $response->assertSee('Maritime Context Disclaimer');
-        $response->assertSee(WeatherService::DISCLAIMER);
+        $response->assertSee('situational awareness');
     }
 
     /**
