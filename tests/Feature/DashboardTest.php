@@ -206,4 +206,41 @@ class DashboardTest extends TestCase
         $responseOperator = $this->actingAs($this->customer1)->get(route('operator.dashboard'));
         $responseOperator->assertStatus(403);
     }
+
+    /**
+     * Test exceptions directory and admin users directory render with HTTP 200 and enforce RBAC.
+     */
+    public function test_exceptions_directory_and_admin_users_directory_render_cleanly(): void
+    {
+        $shipment = Shipment::factory()->create([
+            'customer_id' => $this->customer1->id,
+            'carrier_id' => $this->carrier->id,
+            'origin_location_id' => $this->origin->id,
+            'destination_location_id' => $this->destination->id,
+            'shipment_number' => 'CT-EXC-DIR-001',
+        ]);
+
+        ShipmentException::factory()->create([
+            'shipment_id' => $shipment->id,
+            'type' => 'CUSTOMS_HOLD',
+            'severity' => 'HIGH',
+            'status' => 'OPEN',
+            'created_by' => $this->operator->id,
+        ]);
+
+        $this->actingAs($this->admin)->get(route('exceptions.index'))
+            ->assertStatus(200)
+            ->assertSee('CT-EXC-DIR-001');
+
+        $this->actingAs($this->customer1)->get(route('exceptions.index'))
+            ->assertStatus(200)
+            ->assertSee('CT-EXC-DIR-001');
+
+        $this->actingAs($this->admin)->get(route('admin.users.index'))
+            ->assertStatus(200)
+            ->assertSee($this->customer1->email);
+
+        $this->actingAs($this->customer1)->get(route('admin.users.index'))
+            ->assertStatus(403);
+    }
 }
