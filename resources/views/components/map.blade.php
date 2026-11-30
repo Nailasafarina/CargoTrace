@@ -29,9 +29,7 @@
     } elseif ($mode === 'picker') {
         $hasValidCoords = true; // Picker always renders canvas even if starting at world center
     } elseif ($mode === 'multi') {
-        $hasValidCoords = collect($markers)->contains(function ($m) use ($isValidCoordinate) {
-            return $isValidCoordinate($m['lat'] ?? $m['latitude'] ?? null, $m['lng'] ?? $m['longitude'] ?? null);
-        });
+        $hasValidCoords = true; // Always render map canvas (sets global view [20, 60] zoom 2 when 0 markers)
     }
 
     $mapConfig = [

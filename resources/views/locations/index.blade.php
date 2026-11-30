@@ -88,17 +88,15 @@
     </div>
 
     <!-- 3. Global Network Summary Map Card (100% Preserved Leaflet Component with Spacious 460px Height) -->
-    @if(!empty($mapMarkers))
-        <x-map
-            id="locations-summary-network-map"
-            mode="multi"
-            :markers="$mapMarkers"
-            height="460px"
-            :title="__('locations.map.summary_title')"
-            :subtitle="__('locations.map.summary_subtitle')"
-            class="bg-white rounded-2xl border border-[#EFE6EA] shadow-sm"
-        />
-    @endif
+    <x-map
+        id="locations-summary-network-map"
+        mode="multi"
+        :markers="$mapMarkers"
+        height="460px"
+        :title="__('locations.map.summary_title')"
+        :subtitle="__('locations.map.summary_subtitle')"
+        class="bg-white rounded-2xl border border-[#EFE6EA] shadow-sm"
+    />
 
     <!-- 4. Locations Data Table Card -->
     <div class="bg-white rounded-2xl border border-[#EFE6EA] shadow-sm overflow-hidden">

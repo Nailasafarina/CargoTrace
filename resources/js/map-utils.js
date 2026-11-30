@@ -12,8 +12,8 @@ export const SMOOTH_MAP_OPTIONS = {
     boxZoom: true,
     keyboard: true,
     tapHold: false,
-    zoomSnap: 0.25,
-    zoomDelta: 0.5,
+    zoomSnap: 1,
+    zoomDelta: 1,
     wheelPxPerZoomLevel: 120,
     wheelDebounceTime: 40,
     zoomAnimation: true,
@@ -26,6 +26,7 @@ export const SMOOTH_MAP_OPTIONS = {
     bounceAtZoomLimits: false,
     worldCopyJump: true,
     minZoom: 2,
+    maxZoom: 17,
     maxBounds: [[-85, -180], [85, 180]],
     maxBoundsViscosity: 0.2,
 };
@@ -132,15 +133,16 @@ export function attachCooperativeScrollZoom(map) {
                 }
 
                 const now = performance.now();
-                if (now - lastWheelZoomAt < 45) {
+                if (now - lastWheelZoomAt < 65) {
                     return;
                 }
                 lastWheelZoomAt = now;
 
-                const delta = e.deltaY < 0 ? 0.5 : -0.5;
+                const delta = e.deltaY < 0 ? 1 : -1;
+                const currentZoom = Math.round(map.getZoom());
                 const targetZoom = Math.max(
                     map.getMinZoom ? map.getMinZoom() : 2,
-                    Math.min(map.getMaxZoom ? map.getMaxZoom() : 18, map.getZoom() + delta)
+                    Math.min(map.getMaxZoom ? map.getMaxZoom() : 17, currentZoom + delta)
                 );
 
                 if (typeof map.setZoomAround === 'function') {

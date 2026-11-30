@@ -89,10 +89,20 @@ function buildTooltipContent(marker) {
 }
 
 /**
- * Attach Esri World Street Map (no-API-key required) tile layer as default with an optional layer switcher for OpenStreetMap Standard.
+ * Attach OpenStreetMap Standard tile layer as default with an optional layer switcher for Esri World Street Map.
  */
 function attachTileLayer(map, includeLayerSwitcher = true) {
+    const osmStandardLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxNativeZoom: 17,
+        maxZoom: 18,
+        keepBuffer: 4,
+        updateWhenZooming: false,
+        updateWhenIdle: false,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="text-[#c93565] hover:underline font-medium">OpenStreetMap</a> contributors'
+    });
+
     const esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxNativeZoom: 17,
         maxZoom: 18,
         keepBuffer: 4,
         updateWhenZooming: false,
@@ -100,32 +110,24 @@ function attachTileLayer(map, includeLayerSwitcher = true) {
         attribution: 'Tiles &copy; Esri'
     });
 
-    const osmStandardLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        keepBuffer: 4,
-        updateWhenZooming: false,
-        updateWhenIdle: false,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="text-[#c93565] hover:underline font-medium">OpenStreetMap</a> contributors'
-    });
-
-    esriStreetLayer.on('tileerror', function (err) {
+    osmStandardLayer.on('tileerror', function (err) {
         console.warn('Map tile loading issue handled gracefully:', err);
     });
 
-    esriStreetLayer.addTo(map);
+    osmStandardLayer.addTo(map);
 
     if (includeLayerSwitcher) {
         L.control.layers(
             {
+                'OpenStreetMap Standard': osmStandardLayer,
                 'Clean Map (Esri Street)': esriStreetLayer,
-                'Detailed Map (OpenStreetMap)': osmStandardLayer,
             },
             null,
             { position: 'topright', collapsed: true }
         ).addTo(map);
     }
 
-    return esriStreetLayer;
+    return osmStandardLayer;
 }
 
 /**
@@ -226,7 +228,10 @@ function initMultiMap(container, config) {
     });
 
     if (validMarkers.length === 0) {
-        return null;
+        const emptyMap = L.map(container, SMOOTH_MAP_OPTIONS).setView([20, 60], 2);
+        attachTileLayer(emptyMap);
+        setupResizeObserver(emptyMap, container);
+        return emptyMap;
     }
 
     const map = L.map(container, SMOOTH_MAP_OPTIONS);
@@ -249,7 +254,7 @@ function initMultiMap(container, config) {
         });
         pin.bindPopup(buildPopupContent(m));
         pin.on('click', () => {
-            map.flyTo([lat, lng], Math.max(map.getZoom(), 6), {
+            map.flyTo([lat, lng], Math.max(map.getZoom(), 8), {
                 animate: true,
                 duration: 0.75,
                 easeLinearity: 0.25,
@@ -262,9 +267,9 @@ function initMultiMap(container, config) {
 
     if (validMarkers.length === 1) {
         const first = validMarkers[0];
-        map.setView([parseFloat(first.lat ?? first.latitude), parseFloat(first.lng ?? first.longitude)], 12);
+        map.setView([parseFloat(first.lat ?? first.latitude), parseFloat(first.lng ?? first.longitude)], 10);
     } else {
-        map.fitBounds(featureGroup.getBounds(), { padding: [50, 50], maxZoom: 6, animate: true });
+        map.fitBounds(featureGroup.getBounds(), { padding: [50, 50], maxZoom: 12, animate: true });
     }
 
     setupResizeObserver(map, container);
