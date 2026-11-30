@@ -154,7 +154,7 @@
                     </div>
 
                     <div class="min-w-[180px] flex-1 sm:flex-initial">
-                        <label class="block text-xs font-semibold text-[#6B6467] mb-1.5">Order</label>
+                        <label class="block text-xs font-semibold text-[#6B6467] mb-1.5">{{ __('shipments.filters.sort_order') }}</label>
                         <select name="sort_dir" class="w-full h-10 rounded-xl bg-white border border-[#E5DCE0] px-3 text-xs text-[#1A1718] focus:border-[#BE2B5B] focus:ring-2 focus:ring-[#BE2B5B]/20 focus:outline-none transition">
                             <option value="desc" {{ ($sortDir ?? '') === 'desc' ? 'selected' : '' }}>{{ __('shipments.filters.descending') }}</option>
                             <option value="asc" {{ ($sortDir ?? '') === 'asc' ? 'selected' : '' }}>{{ __('shipments.filters.ascending') }}</option>
@@ -248,10 +248,14 @@
                                     {{ $shipment->shipment_number }}
                                 </a>
                                 @if($shipment->exceptions->whereIn('status', ['OPEN', 'INVESTIGATING'])->isNotEmpty())
+                                    @php
+                                        $firstActiveExc = $shipment->exceptions->whereIn('status', ['OPEN', 'INVESTIGATING'])->first();
+                                        $excLabel = $firstActiveExc->type instanceof \App\Enums\ExceptionType ? $firstActiveExc->type->label() : (\App\Enums\ExceptionType::tryFrom((string) $firstActiveExc->type)?->label() ?? $firstActiveExc->type);
+                                    @endphp
                                     <div class="mt-1">
                                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
                                             <svg class="w-2.5 h-2.5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                                            {{ $shipment->exceptions->whereIn('status', ['OPEN', 'INVESTIGATING'])->first()->type }}
+                                            {{ $excLabel }}
                                         </span>
                                     </div>
                                 @endif

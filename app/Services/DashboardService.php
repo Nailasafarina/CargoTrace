@@ -82,7 +82,10 @@ class DashboardService
             ->toArray();
 
         $exceptionChart = [
-            'labels' => array_keys($rawExceptionCounts),
+            'labels' => array_map(
+                fn (string $typeVal) => \App\Enums\ExceptionType::tryFrom($typeVal)?->label() ?? $typeVal,
+                array_keys($rawExceptionCounts)
+            ),
             'data' => array_values($rawExceptionCounts),
         ];
 

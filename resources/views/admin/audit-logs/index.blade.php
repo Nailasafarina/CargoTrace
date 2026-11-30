@@ -49,7 +49,7 @@
                         <option value="">{{ __('audit.all_actions') }}</option>
                         @foreach($actions as $act)
                             <option value="{{ $act }}" {{ request('action') === $act ? 'selected' : '' }}>
-                                {{ strtoupper($act) }}
+                                {{ __('audit.actions.' . $act) !== 'audit.actions.' . $act ? __('audit.actions.' . $act) : strtoupper($act) }}
                             </option>
                         @endforeach
                     </select>
@@ -101,16 +101,16 @@
                 {{ __('audit.all_actions') }}
             </a>
             <a href="{{ route('admin.audit-logs.index', ['action' => 'created']) }}" class="whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold transition {{ $currentAction === 'created' ? 'bg-[#BE2B5B] text-white shadow-2xs' : 'bg-[#FAF7F8] text-[#6B6467] hover:bg-[#FCECF1] hover:text-[#BE2B5B] border border-[#EFE6EA]' }}">
-                CREATED
+                {{ __('audit.actions.created') }}
             </a>
             <a href="{{ route('admin.audit-logs.index', ['action' => 'updated']) }}" class="whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold transition {{ $currentAction === 'updated' ? 'bg-[#BE2B5B] text-white shadow-2xs' : 'bg-[#FAF7F8] text-[#6B6467] hover:bg-[#FCECF1] hover:text-[#BE2B5B] border border-[#EFE6EA]' }}">
-                UPDATED
+                {{ __('audit.actions.updated') }}
             </a>
             <a href="{{ route('admin.audit-logs.index', ['action' => 'status_updated']) }}" class="whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold transition {{ $currentAction === 'status_updated' ? 'bg-[#BE2B5B] text-white shadow-2xs' : 'bg-[#FAF7F8] text-[#6B6467] hover:bg-[#FCECF1] hover:text-[#BE2B5B] border border-[#EFE6EA]' }}">
-                STATUS_UPDATED
+                {{ __('audit.actions.status_updated') }}
             </a>
             <a href="{{ route('admin.audit-logs.index', ['action' => 'setting_updated']) }}" class="whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs font-semibold transition {{ $currentAction === 'setting_updated' ? 'bg-[#BE2B5B] text-white shadow-2xs' : 'bg-[#FAF7F8] text-[#6B6467] hover:bg-[#FCECF1] hover:text-[#BE2B5B] border border-[#EFE6EA]' }}">
-                SETTING_UPDATED
+                {{ __('audit.actions.setting_updated') }}
             </a>
         </div>
 
@@ -171,8 +171,8 @@
                             </td>
 
                             <td class="py-3.5 px-4 align-middle text-center whitespace-nowrap">
-                                <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border {{ $badge }}">
-                                    {{ $log->action }}
+                                <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border {{ $badge }}" data-audit-action="{{ $log->action }}">
+                                    {{ __('audit.actions.' . $log->action) !== 'audit.actions.' . $log->action ? __('audit.actions.' . $log->action) : $log->action }}
                                 </span>
                             </td>
 

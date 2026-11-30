@@ -40,7 +40,8 @@ class WeatherService
     {
         $roundedLat = round($latitude, 3);
         $roundedLon = round($longitude, 3);
-        $cacheKey = "weather.{$roundedLat}_{$roundedLon}";
+        $locale = app()->getLocale();
+        $cacheKey = "weather.{$locale}.{$roundedLat}_{$roundedLon}";
         $cacheTtl = (int) config('services.weather.cache_ttl', 3600);
 
         return Cache::remember($cacheKey, $cacheTtl, function () use ($roundedLat, $roundedLon) {
@@ -194,15 +195,15 @@ class WeatherService
     public function mapWeatherCodeToText(int $code): string
     {
         return match (true) {
-            $code === 0 => 'Clear Sky',
-            in_array($code, [1, 2, 3], true) => 'Partly Cloudy / Fair',
-            in_array($code, [45, 48], true) => 'Fog & Maritime Haze',
-            in_array($code, [51, 53, 55], true) => 'Light Coastal Drizzle',
-            in_array($code, [61, 63, 65], true) => 'Moderate to Heavy Rain',
-            in_array($code, [71, 73, 75, 77], true) => 'Snow / Sleet Precipitation',
-            in_array($code, [80, 81, 82], true) => 'Squall Rain Showers',
-            in_array($code, [95, 96, 99], true) => 'Severe Thunderstorm Front',
-            default => 'Fair Ocean Conditions',
+            $code === 0 => __('shipments.show.weather_conditions.clear_sky'),
+            in_array($code, [1, 2, 3], true) => __('shipments.show.weather_conditions.partly_cloudy'),
+            in_array($code, [45, 48], true) => __('shipments.show.weather_conditions.fog'),
+            in_array($code, [51, 53, 55], true) => __('shipments.show.weather_conditions.drizzle'),
+            in_array($code, [61, 63, 65], true) => __('shipments.show.weather_conditions.rain'),
+            in_array($code, [71, 73, 75, 77], true) => __('shipments.show.weather_conditions.snow'),
+            in_array($code, [80, 81, 82], true) => __('shipments.show.weather_conditions.squall'),
+            in_array($code, [95, 96, 99], true) => __('shipments.show.weather_conditions.thunderstorm'),
+            default => __('shipments.show.weather_conditions.fair'),
         };
     }
 }

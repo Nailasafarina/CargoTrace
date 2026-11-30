@@ -34,4 +34,13 @@ return [
 
     'system_actor' => 'System / Background Task',
     'empty' => 'No audit trails found matching the query criteria.',
+    'actions' => [
+        'created' => 'CREATED',
+        'updated' => 'UPDATED',
+        'deleted' => 'DELETED',
+        'status_updated' => 'STATUS_UPDATED',
+        'exception_logged' => 'EXCEPTION_LOGGED',
+        'exception_resolved' => 'EXCEPTION_RESOLVED',
+        'setting_updated' => 'SETTING_UPDATED',
+    ],
 ];

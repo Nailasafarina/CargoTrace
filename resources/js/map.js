@@ -117,10 +117,13 @@ function attachTileLayer(map, includeLayerSwitcher = true) {
     osmStandardLayer.addTo(map);
 
     if (includeLayerSwitcher) {
+        const i18nLeaflet = window.i18n?.leaflet || {};
+        const osmLabel = i18nLeaflet.layer_osm || 'OpenStreetMap Standard';
+        const esriLabel = i18nLeaflet.layer_esri || 'Clean Map (Esri Street)';
         L.control.layers(
             {
-                'OpenStreetMap Standard': osmStandardLayer,
-                'Clean Map (Esri Street)': esriStreetLayer,
+                [osmLabel]: osmStandardLayer,
+                [esriLabel]: esriStreetLayer,
             },
             null,
             { position: 'topright', collapsed: true }

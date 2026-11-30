@@ -45,15 +45,15 @@
             <div class="text-xs font-bold text-[#4A2C35]">{{ __('common.labels.status') }}</div>
             <div class="space-y-2 text-[11px]">
                 <div class="nex-inset px-3 py-2 flex items-center justify-between">
-                    <span class="font-mono font-semibold text-[#9E224B]">STATUS_UPDATED</span>
+                    <span class="font-mono font-semibold text-[#9E224B]">{{ __('notifications.types.STATUS_UPDATED') }}</span>
                     <span class="w-2 h-2 rounded-full bg-[#E04879]"></span>
                 </div>
                 <div class="nex-inset px-3 py-2 flex items-center justify-between">
-                    <span class="font-mono font-semibold text-amber-800">DELAY_DETECTED</span>
+                    <span class="font-mono font-semibold text-amber-800">{{ __('notifications.types.DELAY_DETECTED') }}</span>
                     <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                 </div>
                 <div class="nex-inset px-3 py-2 flex items-center justify-between">
-                    <span class="font-mono font-semibold text-red-700">EXCEPTION_LOGGED</span>
+                    <span class="font-mono font-semibold text-red-700">{{ __('notifications.types.EXCEPTION_LOGGED') }}</span>
                     <span class="w-2 h-2 rounded-full bg-red-600"></span>
                 </div>
             </div>
@@ -90,7 +90,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border whitespace-nowrap {{ $badge }}">
-                                    {{ $notif->type }}
+                                    {{ __('notifications.types.' . $notif->type) !== 'notifications.types.' . $notif->type ? __('notifications.types.' . $notif->type) : $notif->type }}
                                 </span>
                                 @if($isUnread)
                                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-[#C93565] uppercase tracking-wider whitespace-nowrap">

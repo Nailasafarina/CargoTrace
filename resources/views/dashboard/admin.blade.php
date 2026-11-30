@@ -224,11 +224,17 @@
                     <div class="nex-inset p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div class="space-y-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider {{ $ex->severity === 'CRITICAL' ? 'bg-[#BE2B5B] text-[#F8C9DC] border border-[#9E224B]' : ($ex->severity === 'HIGH' ? 'bg-red-50 text-red-700 border border-red-200' : ($ex->severity === 'MEDIUM' ? 'bg-[#FDF2F6] text-[#9E224B] border border-[#F8C9DC]' : 'bg-amber-50 text-amber-800 border border-amber-200')) }}">
-                                    {{ $ex->severity }}
+                                @php
+                                    $sevVal = $ex->severity instanceof \App\Enums\ExceptionSeverity ? $ex->severity->value : (string) $ex->severity;
+                                    $sevLabel = $ex->severity instanceof \App\Enums\ExceptionSeverity ? $ex->severity->label() : (\App\Enums\ExceptionSeverity::tryFrom($sevVal)?->label() ?? $sevVal);
+                                    $typeLabel = $ex->type instanceof \App\Enums\ExceptionType ? $ex->type->label() : (\App\Enums\ExceptionType::tryFrom((string) $ex->type)?->label() ?? $ex->type);
+                                    $statusLabel = $ex->status instanceof \App\Enums\ExceptionStatus ? $ex->status->label() : (\App\Enums\ExceptionStatus::tryFrom((string) $ex->status)?->label() ?? $ex->status);
+                                @endphp
+                                <span class="inline-flex items-center justify-center whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider {{ $sevVal === 'CRITICAL' ? 'bg-[#BE2B5B] text-[#F8C9DC] border border-[#9E224B]' : ($sevVal === 'HIGH' ? 'bg-red-50 text-red-700 border border-red-200' : ($sevVal === 'MEDIUM' ? 'bg-[#FDF2F6] text-[#9E224B] border border-[#F8C9DC]' : 'bg-amber-50 text-amber-800 border border-amber-200')) }}">
+                                    {{ $sevLabel }}
                                 </span>
-                                <span class="text-xs font-mono text-[#6E545D] font-semibold">{{ $ex->type }}</span>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#ECE4E8] text-[#6E545D] font-mono font-medium">{{ $ex->status }}</span>
+                                <span class="text-xs font-mono text-[#6E545D] font-semibold">{{ $typeLabel }}</span>
+                                <span class="inline-flex items-center justify-center whitespace-nowrap text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#ECE4E8] text-[#6E545D] font-mono font-medium">{{ $statusLabel }}</span>
                             </div>
                             <p class="text-xs text-[#7D626B] line-clamp-2 sm:line-clamp-1">{{ $ex->description }}</p>
                             <div class="text-[11px] text-[#8C737B] font-mono">
@@ -337,7 +343,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data: {
             labels: @json($metrics['carrier_chart']['labels']),
             datasets: [{
-                label: 'Shipments',
+                label: @json(__('js.charts.shipments_count')),
                 data: @json($metrics['carrier_chart']['data']),
                 backgroundColor: '#E04879',
                 borderRadius: 8,
@@ -361,7 +367,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data: {
             labels: @json($metrics['delay_chart']['labels']),
             datasets: [{
-                label: 'Shipment Count',
+                label: @json(__('js.charts.shipments_count')),
                 data: @json($metrics['delay_chart']['data']),
                 backgroundColor: ['#10B981', '#F59E0B', '#E04879', '#DC2626'],
                 borderRadius: 8,
@@ -386,7 +392,7 @@ document.addEventListener('DOMContentLoaded', function () {
     new Chart(exceptionCtx, {
         type: 'doughnut',
         data: {
-            labels: exceptionLabels.length > 0 ? exceptionLabels : ['No Exceptions'],
+            labels: exceptionLabels.length > 0 ? exceptionLabels : [@json(__('js.charts.no_exceptions'))],
             datasets: [{
                 data: exceptionData.length > 0 ? exceptionData : [1],
                 backgroundColor: exceptionData.length > 0 ? [

@@ -69,18 +69,24 @@
     $delayedPct = (int) round((float) ($metrics['kpis']['delay_rate'] ?? 20));
     $openExcCount = (int) ($metrics['open_exceptions'] ?? 0);
 
+    $unitsSuffix = __('dashboard.workspace.telemetry.units_suffix');
+    $openSuffix = __('dashboard.workspace.telemetry.open_suffix');
+    $maxSuffix = __('dashboard.workspace.telemetry.max_suffix');
+    $activeSuffix = __('dashboard.workspace.telemetry.active_suffix');
+    $doneSuffix = __('dashboard.workspace.telemetry.done_suffix');
+
     $telemetryBars = [
-        ['label' => 'On-Time Rate', 'value' => max(18, $onTimePct), 'raw' => $onTimePct . '%'],
-        ['label' => 'Created', 'value' => max(18, min(95, (int) round((($statusData[0] ?? 1) / $totalCount) * 140) + 28)), 'raw' => ($statusData[0] ?? 0) . ' units'],
-        ['label' => 'Booked', 'value' => max(18, min(95, (int) round((($statusData[1] ?? 1) / $totalCount) * 140) + 34)), 'raw' => ($statusData[1] ?? 0) . ' units'],
-        ['label' => 'Picked Up', 'value' => max(18, min(95, (int) round((($statusData[2] ?? 1) / $totalCount) * 140) + 24)), 'raw' => ($statusData[2] ?? 0) . ' units'],
-        ['label' => 'In Transit', 'value' => max(24, min(98, (int) round((($statusData[3] ?? 2) / $totalCount) * 145) + 42)), 'raw' => ($statusData[3] ?? 0) . ' units'],
-        ['label' => 'Delivered', 'value' => max(22, min(96, (int) round((($statusData[4] ?? 2) / $totalCount) * 145) + 36)), 'raw' => ($statusData[4] ?? 0) . ' units'],
-        ['label' => 'Delay Rate', 'value' => max(16, min(92, $delayedPct + 20)), 'raw' => $delayedPct . '%'],
-        ['label' => 'Open Alerts', 'value' => max(16, min(92, $openExcCount * 11 + 22)), 'raw' => $openExcCount . ' open'],
-        ['label' => 'SLA Buffer', 'value' => max(22, min(90, 100 - min(75, $delayedPct))), 'raw' => $thresholdHours . 'h max'],
-        ['label' => 'Active Fleet', 'value' => max(24, min(90, ((int) ($metrics['in_transit'] ?? 1)) * 12 + 26)), 'raw' => ($metrics['in_transit'] ?? 0) . ' active'],
-        ['label' => 'Fulfilled', 'value' => max(20, min(94, ((int) ($metrics['delivered'] ?? 1)) * 12 + 30)), 'raw' => ($metrics['delivered'] ?? 0) . ' done'],
+        ['label' => __('dashboard.workspace.telemetry.on_time_rate'), 'value' => max(18, $onTimePct), 'raw' => $onTimePct . '%'],
+        ['label' => __('shipments.status.created'), 'value' => max(18, min(95, (int) round((($statusData[0] ?? 1) / $totalCount) * 140) + 28)), 'raw' => ($statusData[0] ?? 0) . ' ' . $unitsSuffix],
+        ['label' => __('shipments.status.booked'), 'value' => max(18, min(95, (int) round((($statusData[1] ?? 1) / $totalCount) * 140) + 34)), 'raw' => ($statusData[1] ?? 0) . ' ' . $unitsSuffix],
+        ['label' => __('shipments.status.picked_up'), 'value' => max(18, min(95, (int) round((($statusData[2] ?? 1) / $totalCount) * 140) + 24)), 'raw' => ($statusData[2] ?? 0) . ' ' . $unitsSuffix],
+        ['label' => __('shipments.status.in_transit'), 'value' => max(24, min(98, (int) round((($statusData[3] ?? 2) / $totalCount) * 145) + 42)), 'raw' => ($statusData[3] ?? 0) . ' ' . $unitsSuffix],
+        ['label' => __('shipments.status.delivered'), 'value' => max(22, min(96, (int) round((($statusData[4] ?? 2) / $totalCount) * 145) + 36)), 'raw' => ($statusData[4] ?? 0) . ' ' . $unitsSuffix],
+        ['label' => __('dashboard.workspace.telemetry.delay_rate'), 'value' => max(16, min(92, $delayedPct + 20)), 'raw' => $delayedPct . '%'],
+        ['label' => __('dashboard.workspace.telemetry.open_alerts'), 'value' => max(16, min(92, $openExcCount * 11 + 22)), 'raw' => $openExcCount . ' ' . $openSuffix],
+        ['label' => __('dashboard.workspace.telemetry.sla_buffer'), 'value' => max(22, min(90, 100 - min(75, $delayedPct))), 'raw' => $thresholdHours . $maxSuffix],
+        ['label' => __('dashboard.workspace.telemetry.active_fleet'), 'value' => max(24, min(90, ((int) ($metrics['in_transit'] ?? 1)) * 12 + 26)), 'raw' => ($metrics['in_transit'] ?? 0) . ' ' . $activeSuffix],
+        ['label' => __('dashboard.workspace.telemetry.fulfilled'), 'value' => max(20, min(94, ((int) ($metrics['delivered'] ?? 1)) * 12 + 30)), 'raw' => ($metrics['delivered'] ?? 0) . ' ' . $doneSuffix],
     ];
 @endphp
 
@@ -181,7 +187,7 @@
                         </button>
                     @empty
                         <div class="py-5 text-center text-xs text-[#6B6467]">
-                            No active shipments planned yet.
+                            {{ __('dashboard.workspace.no_planned_shipments') }}
                         </div>
                     @endforelse
                 </div>
@@ -686,7 +692,7 @@
                 <div class="grid grid-cols-3 gap-2 items-stretch">
                     <div class="bg-[#FAF7F8] border border-[#EFE6EA] rounded-xl p-2 sm:p-2.5 flex flex-col justify-between h-full min-w-0">
                         <div class="text-[10px] sm:text-[10.5px] text-[#6B6467] leading-tight truncate">{{ __('dashboard.workspace.shipments') }}</div>
-                        <div class="text-xs sm:text-sm font-extrabold text-[#1A1718] mt-1.5 tabular-nums whitespace-nowrap truncate">{{ $metrics['total_shipments'] ?? 0 }} units</div>
+                        <div class="text-xs sm:text-sm font-extrabold text-[#1A1718] mt-1.5 tabular-nums whitespace-nowrap truncate">{{ __('dashboard.workspace.units_count', ['count' => $metrics['total_shipments'] ?? 0]) }}</div>
                     </div>
                     <div class="bg-[#FAF7F8] border border-[#EFE6EA] rounded-xl p-2 sm:p-2.5 flex flex-col justify-between h-full min-w-0">
                         <div class="text-[10px] sm:text-[10.5px] text-[#6B6467] leading-tight truncate">{{ __('dashboard.workspace.on_time_sla') }}</div>
@@ -840,7 +846,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         window.L.marker(originPt, { icon: createNexPin('#9E224B') })
             .bindTooltip(`<div class="px-2 py-1 text-[11px] font-bold text-[#1A1718]">${esc(sh.origin_city)} <span class="text-[#6B6467] font-normal">(${esc(sh.origin_name)})</span></div>`, { direction: 'top', offset: [0, -8], className: 'cargotrace-leaflet-tooltip' })
-            .bindPopup(`<div class="text-xs space-y-0.5"><span class="text-[10px] font-bold uppercase text-[#EC6E9B] block">Departure</span><strong>${esc(sh.origin_city)}</strong><div class="text-zinc-300">${esc(sh.origin_name)}</div><div class="text-[10px] font-mono text-zinc-400">${esc(sh.started_time)}</div></div>`)
+            .bindPopup(`<div class="text-xs space-y-0.5"><span class="text-[10px] font-bold uppercase text-[#EC6E9B] block">${esc(window.i18n?.leaflet?.departure || 'Departure')}</span><strong>${esc(sh.origin_city)}</strong><div class="text-zinc-300">${esc(sh.origin_name)}</div><div class="text-[10px] font-mono text-zinc-400">${esc(sh.started_time)}</div></div>`)
             .addTo(routeLayerGroup);
 
         window.L.marker(currentPt, { icon: createNexPin('#E04879') })
@@ -850,7 +856,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         window.L.marker(destPt, { icon: createNexPin('#9E224B') })
             .bindTooltip(`<div class="px-2 py-1 text-[11px] font-bold text-[#1A1718]">${esc(sh.dest_city)} <span class="text-[#6B6467] font-normal">(${esc(sh.dest_name)})</span></div>`, { direction: 'top', offset: [0, -8], className: 'cargotrace-leaflet-tooltip' })
-            .bindPopup(`<div class="text-xs space-y-0.5"><span class="text-[10px] font-bold uppercase text-emerald-400 block">Arrival</span><strong>${esc(sh.dest_city)}</strong><div class="text-zinc-300">${esc(sh.dest_name)}</div><div class="text-[10px] font-mono text-zinc-400">ETA: ${esc(sh.eta_formatted)}</div></div>`)
+            .bindPopup(`<div class="text-xs space-y-0.5"><span class="text-[10px] font-bold uppercase text-emerald-400 block">${esc(window.i18n?.leaflet?.arrival || 'Arrival')}</span><strong>${esc(sh.dest_city)}</strong><div class="text-zinc-300">${esc(sh.dest_name)}</div><div class="text-[10px] font-mono text-zinc-400">ETA: ${esc(sh.eta_formatted)}</div></div>`)
             .addTo(routeLayerGroup);
 
         activeBounds = routeLayerGroup.getBounds().pad(0.24);

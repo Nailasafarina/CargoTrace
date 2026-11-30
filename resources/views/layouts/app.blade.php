@@ -116,15 +116,18 @@
                 </div>
 
                 <!-- User Profile Card & Logout (With Generous Vertical Padding & Leading so Descenders Never Clip) -->
+                @php
+                    $userRoleLabel = \App\Enums\Role::tryFrom(Auth::user()->role)?->label() ?? __('common.roles.' . Auth::user()->role, [], app()->getLocale());
+                @endphp
                 <div class="flex items-center justify-between gap-2.5 bg-white border border-[#EFE6EA] rounded-2xl px-3 py-3 shadow-2xs">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-9 h-9 rounded-xl bg-[#FCECF1] text-[#BE2B5B] border border-[#F3D5DF] flex items-center justify-center text-xs font-extrabold uppercase shrink-0" title="{{ Auth::user()->name }} (role: {{ Auth::user()->role }})">
+                        <div class="w-9 h-9 rounded-xl bg-[#FCECF1] text-[#BE2B5B] border border-[#F3D5DF] flex items-center justify-center text-xs font-extrabold uppercase shrink-0" title="{{ Auth::user()->name }} ({{ __('common.labels.role') }}: {{ $userRoleLabel }})">
                             {{ substr(Auth::user()->name, 0, 2) }}
                         </div>
                         <div class="min-w-0 py-0.5">
                             <div class="text-xs font-bold text-[#1A1718] truncate leading-normal">{{ Auth::user()->name }}</div>
                             <div class="text-[11px] text-[#6B6467] font-mono truncate leading-normal mt-0.5">
-                                role: {{ Auth::user()->role }}
+                                {{ __('common.labels.role') }}: {{ $userRoleLabel }}
                             </div>
                         </div>
                         <span class="sr-only">role: {{ Auth::user()->role }}</span>
@@ -171,7 +174,7 @@
             <div id="mobile-menu" class="hidden border-t border-[#EFE4E8] px-4 pt-3 pb-4 space-y-2 bg-white shadow-lg">
                 <div class="pb-2 border-b border-[#EFE4E8]">
                     <div class="text-sm font-bold text-[#4A2C35]">{{ Auth::user()->name }}</div>
-                    <div class="text-xs text-[#8A6D76]">{{ Auth::user()->email }} &bull; role: {{ Auth::user()->role }}</div>
+                    <div class="text-xs text-[#8A6D76]">{{ Auth::user()->email }} &bull; {{ __('common.labels.role') }}: {{ $userRoleLabel }}</div>
                 </div>
                 <div class="space-y-1">
                     <a href="{{ $dashboardRoute }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ $isDashboardActive ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold' : 'text-[#8A6D76] font-medium hover:bg-[#FAF3F6]' }}">{{ __('common.navigation.dashboard') }}</a>
