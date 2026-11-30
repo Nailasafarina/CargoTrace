@@ -624,22 +624,23 @@
                     <div class="space-y-3">
                         @forelse($shipment->exceptions as $exception)
                             <div class="nex-inset p-4 space-y-3">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="space-y-2">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white text-[#4A2C35] border border-[#ECE4E8]">
                                             {{ $exception->type->label() }}
                                         </span>
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $exception->severity->badgeClasses() }}">
-                                            {{ __('shipments.show.severity') }} {{ $exception->severity->value }}
+                                            {{ __('shipments.show.severity') }} {{ $exception->severity->label() }}
                                         </span>
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $exception->status->badgeClasses() }}">
                                             {{ __('common.labels.status') }}: {{ $exception->status->label() }}
                                         </span>
                                     </div>
-                                    <div class="text-[11px] text-[#8C737B] font-mono whitespace-nowrap">
-                                        {{ __('shipments.show.detected') }} {{ $exception->detected_at->format('d M Y, H:i') }}
+                                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#8C737B] font-mono">
+                                        <span>{{ __('shipments.show.detected') }} {{ $exception->detected_at->format('d M Y, H:i') }}</span>
                                         @if($exception->resolved_at)
-                                            &bull; <span class="text-emerald-700 font-semibold">{{ __('shipments.show.resolved_at', ['time' => $exception->resolved_at->format('d M Y, H:i')]) }}</span>
+                                            <span>&bull;</span>
+                                            <span class="text-emerald-700 font-semibold">{{ __('shipments.show.resolved_at', ['time' => $exception->resolved_at->format('d M Y, H:i')]) }}</span>
                                         @endif
                                     </div>
                                 </div>
