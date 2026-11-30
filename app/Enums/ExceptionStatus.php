@@ -57,7 +57,9 @@ enum ExceptionStatus: string
      */
     public function badgeClasses(): string
     {
-        return match ($this) {
+        $base = 'inline-flex items-center justify-center whitespace-nowrap ';
+
+        return $base.match ($this) {
             self::Open => 'bg-red-50 text-red-700 border border-red-200',
             self::Investigating => 'bg-amber-50 text-amber-800 border border-amber-200',
             self::Resolved => 'bg-emerald-50 text-emerald-700 border border-emerald-200',

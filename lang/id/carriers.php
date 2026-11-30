@@ -11,6 +11,7 @@ return [
     'back_to_carriers' => 'Kembali ke Operator',
     'enable_carrier_help' => 'Aktifkan operator ini untuk penugasan pengiriman',
     'recent_shipments' => 'Pengiriman Terkini yang Ditangani',
+    'shown_count' => ':count ditampilkan',
     'not_provided' => 'Tidak Diberikan',
     'no_shipments' => 'Tidak ada pengiriman ditemukan untuk operator ini.',
     'search_placeholder' => 'Cari nama, kode, email...',

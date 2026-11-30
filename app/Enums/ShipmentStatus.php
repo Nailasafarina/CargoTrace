@@ -67,7 +67,9 @@ enum ShipmentStatus: string
      */
     public function badgeClasses(): string
     {
-        return match ($this) {
+        $base = 'inline-flex items-center justify-center whitespace-nowrap ';
+
+        return $base.match ($this) {
             self::Created => 'bg-[#FAF3F6] text-[#7A5663] border border-[#EFE2E7]',
             self::Booked => 'bg-[#FCECF1] text-[#BE2B5B] border border-[#F4D3DF]',
             self::PickedUp => 'bg-[#F8DFEA] text-[#9E224B] border border-[#F2BFD2]',

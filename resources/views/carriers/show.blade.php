@@ -55,10 +55,10 @@
 
     <!-- Right Recent Shipments Studio Stage -->
     <div class="lg:col-span-8 nex-card p-6 space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-[#F5F0F3]">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#F5F0F3]">
             <h2 class="text-base font-bold text-[#4A2C35]">{{ __('carriers.recent_shipments') }}</h2>
-            <span class="px-3 py-1 rounded-full bg-[#FAF7F9] border border-[#ECE4E8] text-xs font-mono text-[#7D626B] tabular-nums">
-                {{ $recentShipments->count() }} shown
+            <span class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1 rounded-full bg-[#FAF7F9] border border-[#ECE4E8] text-xs font-mono text-[#7D626B] tabular-nums">
+                {{ __('carriers.shown_count', ['count' => $recentShipments->count()]) }}
             </span>
         </div>
 
@@ -66,26 +66,26 @@
             <table class="w-full text-left text-xs text-[#6E545D]">
                 <thead class="bg-[#FAF7F9] text-[#7D626B] uppercase text-[10px] font-semibold border-b border-[#ECE4E8]">
                     <tr>
-                        <th class="px-4 py-3">{{ __('shipments.fields.shipment_number') }}</th>
-                        <th class="px-4 py-3">{{ __('shipments.fields.route') }}</th>
-                        <th class="px-4 py-3">{{ __('shipments.fields.customer') }}</th>
-                        <th class="px-4 py-3 text-center">{{ __('shipments.fields.status') }}</th>
-                        <th class="px-4 py-3 text-right">{{ __('common.actions.view') }}</th>
+                        <th class="px-4 py-3 whitespace-nowrap">{{ __('shipments.fields.shipment_number') }}</th>
+                        <th class="px-4 py-3 whitespace-nowrap">{{ __('shipments.fields.route') }}</th>
+                        <th class="px-4 py-3 whitespace-nowrap">{{ __('shipments.fields.customer') }}</th>
+                        <th class="px-4 py-3 text-center whitespace-nowrap">{{ __('shipments.fields.status') }}</th>
+                        <th class="px-4 py-3 text-right whitespace-nowrap">{{ __('common.actions.view') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#F5F0F3]">
                     @forelse($recentShipments as $shipment)
                         <tr class="hover:bg-[#FDF2F6]/45 transition">
-                            <td class="px-4 py-3 font-mono text-[#C93565] font-bold">{{ $shipment->shipment_number }}</td>
-                            <td class="px-4 py-3 font-medium text-[#4A2C35]">{{ $shipment->originLocation->city }} &rarr; {{ $shipment->destinationLocation->city }}</td>
-                            <td class="px-4 py-3 text-[#6E545D]">{{ $shipment->customer->name }}</td>
-                            <td class="px-4 py-3 text-center">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider {{ $shipment->current_status->badgeClass() }}">
+                            <td class="px-4 py-3.5 align-middle font-mono text-[#C93565] font-bold whitespace-nowrap">{{ $shipment->shipment_number }}</td>
+                            <td class="px-4 py-3.5 align-middle font-medium text-[#4A2C35] whitespace-nowrap">{{ $shipment->originLocation->city }} &rarr; {{ $shipment->destinationLocation->city }}</td>
+                            <td class="px-4 py-3.5 align-middle text-[#6E545D]">{{ $shipment->customer->name }}</td>
+                            <td class="px-4 py-3.5 align-middle text-center whitespace-nowrap">
+                                <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider {{ $shipment->current_status->badgeClass() }}">
                                     {{ $shipment->current_status->label() }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3 text-right">
-                                <a href="{{ route('shipments.show', $shipment) }}" class="text-[#C93565] hover:underline font-semibold">{{ __('common.actions.view') }}</a>
+                            <td class="px-4 py-3.5 align-middle text-right whitespace-nowrap">
+                                <a href="{{ route('shipments.show', $shipment) }}" class="text-[#C93565] hover:underline font-semibold whitespace-nowrap">{{ __('common.actions.view') }}</a>
                             </td>
                         </tr>
                     @empty

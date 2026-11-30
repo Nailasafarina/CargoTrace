@@ -41,7 +41,9 @@ enum DelayStatus: string
      */
     public function badgeClasses(): string
     {
-        return match ($this) {
+        $base = 'inline-flex items-center justify-center whitespace-nowrap ';
+
+        return $base.match ($this) {
             self::OnTime => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
             self::Low => 'bg-amber-50 text-amber-800 border border-amber-200',
             self::Medium => 'bg-[#FDF2F6] text-[#9E224B] border border-[#F8C9DC]',

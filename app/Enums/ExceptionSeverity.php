@@ -27,7 +27,9 @@ enum ExceptionSeverity: string
      */
     public function badgeClasses(): string
     {
-        return match ($this) {
+        $base = 'inline-flex items-center justify-center whitespace-nowrap ';
+
+        return $base.match ($this) {
             self::Low => 'bg-amber-50 text-amber-800 border border-amber-200',
             self::Medium => 'bg-[#FCECF1] text-[#BE2B5B] border border-[#F4D3DF]',
             self::High => 'bg-rose-50 text-rose-700 border border-rose-200',

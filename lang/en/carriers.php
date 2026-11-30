@@ -11,6 +11,7 @@ return [
     'back_to_carriers' => 'Back to Carriers',
     'enable_carrier_help' => 'Enable this carrier for shipment assignment',
     'recent_shipments' => 'Recent Shipments Carried',
+    'shown_count' => ':count shown',
     'not_provided' => 'Not Provided',
     'no_shipments' => 'No shipments found for this carrier.',
     'search_placeholder' => 'Search name, code, email...',
