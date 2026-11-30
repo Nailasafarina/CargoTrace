@@ -708,17 +708,18 @@ document.addEventListener('DOMContentLoaded', function () {
         boxZoom: true,
         keyboard: true,
         tapHold: false,
-        zoomSnap: 0.1,
+        zoomSnap: 0.25,
         zoomDelta: 0.5,
-        wheelPxPerZoomLevel: 85,
-        wheelDebounceTime: 20,
+        wheelPxPerZoomLevel: 120,
+        wheelDebounceTime: 40,
         zoomAnimation: true,
         fadeAnimation: true,
         markerZoomAnimation: true,
         inertia: true,
-        inertiaDeceleration: 3000,
-        inertiaMaxSpeed: 1500,
-        easeLinearity: 0.25,
+        inertiaDeceleration: 2500,
+        inertiaMaxSpeed: 1800,
+        easeLinearity: 0.2,
+        bounceAtZoomLimits: false,
         worldCopyJump: true,
         minZoom: 2,
         maxBounds: [[-85, -180], [85, 180]],
@@ -741,7 +742,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const esriStreetLayer = LRef.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 18,
-        keepBuffer: 6,
+        keepBuffer: 4,
         updateWhenZooming: false,
         updateWhenIdle: false,
         attribution: 'Tiles &copy; Esri'
@@ -749,7 +750,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const osmStandardLayer = LRef.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        keepBuffer: 6,
+        keepBuffer: 4,
         updateWhenZooming: false,
         updateWhenIdle: false,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="text-[#C93565] hover:underline font-medium">OpenStreetMap</a> contributors'
