@@ -698,9 +698,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const LRef = window.L;
     if (!LRef) return;
 
-    const map = LRef.map('shipment-corridor-map', window.SMOOTH_MAP_OPTIONS || {
+    const map = LRef.map('shipment-corridor-map', {
+        ...(window.SMOOTH_MAP_OPTIONS || {}),
         zoomControl: true,
+        dragging: true,
+        touchZoom: true,
         scrollWheelZoom: true,
+        doubleClickZoom: true,
+        boxZoom: true,
+        keyboard: true,
+        tapHold: false,
         zoomSnap: 0.1,
         zoomDelta: 0.5,
         wheelPxPerZoomLevel: 85,
@@ -709,8 +716,28 @@ document.addEventListener('DOMContentLoaded', function () {
         fadeAnimation: true,
         markerZoomAnimation: true,
         inertia: true,
-        inertiaDeceleration: 2800
+        inertiaDeceleration: 3000,
+        inertiaMaxSpeed: 1500,
+        easeLinearity: 0.25,
+        worldCopyJump: true,
+        minZoom: 2,
+        maxBounds: [[-85, -180], [85, 180]],
+        maxBoundsViscosity: 0.2
     });
+
+    if (map.dragging) map.dragging.enable();
+    if (map.touchZoom) map.touchZoom.enable();
+    if (map.scrollWheelZoom) map.scrollWheelZoom.enable();
+    if (map.doubleClickZoom) map.doubleClickZoom.enable();
+    if (map.boxZoom) map.boxZoom.enable();
+    if (map.keyboard) map.keyboard.enable();
+
+    setTimeout(() => {
+        try {
+            if (map.dragging) map.dragging.enable();
+            map.invalidateSize();
+        } catch (e) {}
+    }, 250);
 
     const esriStreetLayer = LRef.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 18,

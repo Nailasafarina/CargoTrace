@@ -130,9 +130,21 @@ function attachTileLayer(map, includeLayerSwitcher = true) {
  * Handle initial sizing and dynamic resize observer.
  */
 function setupResizeObserver(map, container) {
+    try {
+        if (map.dragging) map.dragging.enable();
+        if (map.touchZoom) map.touchZoom.enable();
+        if (map.scrollWheelZoom) map.scrollWheelZoom.enable();
+        if (map.doubleClickZoom) map.doubleClickZoom.enable();
+        if (map.boxZoom) map.boxZoom.enable();
+        if (map.keyboard) map.keyboard.enable();
+    } catch (e) {}
+
     setTimeout(() => {
-        try { map.invalidateSize(); } catch (e) {}
-    }, 200);
+        try {
+            if (map.dragging) map.dragging.enable();
+            map.invalidateSize();
+        } catch (e) {}
+    }, 250);
 
     window.addEventListener('resize', () => {
         try { map.invalidateSize(); } catch (e) {}

@@ -733,9 +733,16 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         dashboardMap = window.L.map(container, {
+            ...(window.SMOOTH_MAP_OPTIONS || {}),
             zoomControl: false,
             attributionControl: true,
+            dragging: true,
+            touchZoom: true,
             scrollWheelZoom: true,
+            doubleClickZoom: true,
+            boxZoom: true,
+            keyboard: true,
+            tapHold: false,
             zoomSnap: 0.1,
             zoomDelta: 0.5,
             wheelPxPerZoomLevel: 85,
@@ -744,8 +751,21 @@ document.addEventListener('DOMContentLoaded', function () {
             fadeAnimation: true,
             markerZoomAnimation: true,
             inertia: true,
-            inertiaDeceleration: 2800,
+            inertiaDeceleration: 3000,
+            inertiaMaxSpeed: 1500,
+            easeLinearity: 0.25,
+            worldCopyJump: true,
+            minZoom: 2,
+            maxBounds: [[-85, -180], [85, 180]],
+            maxBoundsViscosity: 0.2,
         });
+
+        if (dashboardMap.dragging) dashboardMap.dragging.enable();
+        if (dashboardMap.touchZoom) dashboardMap.touchZoom.enable();
+        if (dashboardMap.scrollWheelZoom) dashboardMap.scrollWheelZoom.enable();
+        if (dashboardMap.doubleClickZoom) dashboardMap.doubleClickZoom.enable();
+        if (dashboardMap.boxZoom) dashboardMap.boxZoom.enable();
+        if (dashboardMap.keyboard) dashboardMap.keyboard.enable();
 
         dashboardMap.attributionControl.setPrefix(false);
 
