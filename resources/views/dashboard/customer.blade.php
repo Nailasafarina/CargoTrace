@@ -30,51 +30,51 @@
             </div>
         </div>
 
-        <!-- Customer Stat Tiles -->
+        <!-- Customer Stat Tiles (Interactive Filter Shortcuts) -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            <div class="nex-inset p-4">
+            <a href="{{ route('shipments.index') }}" class="nex-inset p-4 block hover:border-pink-400 hover:bg-white hover:shadow-md transition cursor-pointer group">
                 <div class="flex items-center justify-between text-xs text-[#826871] mb-1.5">
-                    <span class="font-medium">{{ __('dashboard.customer.my_consignments') }}</span>
-                    <span class="p-1.5 rounded-lg bg-white border border-[#EFE6EA] text-[#4A2C35]">
+                    <span class="font-medium group-hover:text-[#BE2B5B] transition">{{ __('dashboard.customer.my_consignments') }}</span>
+                    <span class="p-1.5 rounded-lg bg-white border border-[#EFE6EA] text-[#4A2C35] group-hover:border-pink-300 group-hover:text-[#BE2B5B] transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                     </span>
                 </div>
-                <div class="text-2xl font-extrabold text-[#4A2C35] tabular-nums">{{ $metrics['total_shipments'] }}</div>
-                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.customer.total_booked_cargo') }}</div>
-            </div>
+                <div class="text-2xl font-extrabold text-[#4A2C35] group-hover:text-[#BE2B5B] transition tabular-nums">{{ $metrics['total_shipments'] }}</div>
+                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.customer.total_booked_cargo') }} &rarr;</div>
+            </a>
 
-            <div class="nex-inset p-4">
+            <a href="{{ route('shipments.index', ['status' => 'IN_TRANSIT']) }}" class="nex-inset p-4 block hover:border-pink-400 hover:bg-white hover:shadow-md transition cursor-pointer group">
                 <div class="flex items-center justify-between text-xs text-[#826871] mb-1.5">
-                    <span class="font-medium">{{ __('dashboard.customer.active_en_route') }}</span>
+                    <span class="font-medium group-hover:text-[#BE2B5B] transition">{{ __('dashboard.customer.active_en_route') }}</span>
                     <span class="p-1.5 rounded-lg bg-[#FCECF1] text-[#BE2B5B]">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     </span>
                 </div>
                 <div class="text-2xl font-extrabold text-[#BE2B5B] tabular-nums">{{ $metrics['in_transit'] }}</div>
-                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.customer.live_tracking') }}</div>
-            </div>
+                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.customer.live_tracking') }} &rarr;</div>
+            </a>
 
-            <div class="nex-inset p-4">
+            <a href="{{ route('shipments.index', ['status' => 'DELIVERED']) }}" class="nex-inset p-4 block hover:border-emerald-400 hover:bg-white hover:shadow-md transition cursor-pointer group">
                 <div class="flex items-center justify-between text-xs text-[#826871] mb-1.5">
-                    <span class="font-medium">{{ __('dashboard.customer.fulfilled') }}</span>
+                    <span class="font-medium group-hover:text-emerald-700 transition">{{ __('dashboard.customer.fulfilled') }}</span>
                     <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                     </span>
                 </div>
                 <div class="text-2xl font-extrabold text-emerald-700 tabular-nums">{{ $metrics['delivered'] }}</div>
-                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.customer.safely_received') }}</div>
-            </div>
+                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.customer.safely_received') }} &rarr;</div>
+            </a>
 
-            <div class="nex-inset p-4">
+            <a href="{{ route('shipments.index', ['delay_status' => 'DELAYED']) }}" class="nex-inset p-4 block hover:border-amber-400 hover:bg-white hover:shadow-md transition cursor-pointer group">
                 <div class="flex items-center justify-between text-xs text-[#826871] mb-1.5">
-                    <span class="font-medium">{{ __('dashboard.customer.delayed') }}</span>
+                    <span class="font-medium group-hover:text-amber-700 transition">{{ __('dashboard.customer.delayed') }}</span>
                     <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </span>
                 </div>
                 <div class="text-2xl font-extrabold text-amber-700 tabular-nums">{{ $metrics['delayed'] }}</div>
-                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.customer.pending_clearance') }}</div>
-            </div>
+                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.customer.pending_clearance') }} &rarr;</div>
+            </a>
         </div>
     </div>
 
@@ -94,16 +94,16 @@
                 </div>
             </div>
             <div class="nex-inset p-4 space-y-2">
-                <div class="flex items-center justify-between text-xs">
+                <a href="{{ route('exceptions.index', ['status' => 'OPEN']) }}" class="flex items-center justify-between text-xs hover:underline">
                     <span class="text-[#7D626B]">{{ __('dashboard.customer.open_incidents_on_cargo') }}</span>
                     <span class="font-bold {{ $metrics['open_exceptions'] > 0 ? 'text-red-700' : 'text-emerald-700' }}">
-                        {{ __('dashboard.customer.active_count', ['count' => $metrics['open_exceptions']]) }}
+                        {{ __('dashboard.customer.active_count', ['count' => $metrics['open_exceptions']]) }} &rarr;
                     </span>
-                </div>
-                <div class="flex items-center justify-between text-xs">
+                </a>
+                <a href="{{ route('shipments.index', ['delay_status' => 'DELAYED']) }}" class="flex items-center justify-between text-xs hover:underline">
                     <span class="text-[#7D626B]">{{ __('dashboard.customer.delay_rate') }}</span>
-                    <span class="font-bold text-amber-700">{{ $metrics['kpis']['delay_rate'] }}%</span>
-                </div>
+                    <span class="font-bold text-amber-700">{{ $metrics['kpis']['delay_rate'] }}% &rarr;</span>
+                </a>
             </div>
         </div>
 

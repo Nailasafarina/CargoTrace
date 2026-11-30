@@ -30,62 +30,62 @@
             </div>
         </div>
 
-        <!-- 5 Core Metric Summary Tiles -->
+        <!-- 5 Core Metric Summary Tiles (Interactive Filter Shortcuts) -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-            <div class="nex-inset p-4">
+            <a href="{{ route('shipments.index') }}" class="nex-inset p-4 block hover:border-pink-400 hover:bg-white hover:shadow-md transition cursor-pointer group">
                 <div class="flex items-center justify-between text-xs text-[#826871] mb-1.5">
-                    <span class="font-medium">{{ __('dashboard.operator.total_fleet') }}</span>
-                    <span class="p-1.5 rounded-lg bg-white border border-[#EFE6EA] text-[#4A2C35]">
+                    <span class="font-medium group-hover:text-[#BE2B5B] transition">{{ __('dashboard.operator.total_fleet') }}</span>
+                    <span class="p-1.5 rounded-lg bg-white border border-[#EFE6EA] text-[#4A2C35] group-hover:border-pink-300 group-hover:text-[#BE2B5B] transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                     </span>
                 </div>
-                <div class="text-2xl font-extrabold text-[#4A2C35] tabular-nums">{{ $metrics['total_shipments'] }}</div>
-                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.operator.managed_shipments') }}</div>
-            </div>
+                <div class="text-2xl font-extrabold text-[#4A2C35] group-hover:text-[#BE2B5B] transition tabular-nums">{{ $metrics['total_shipments'] }}</div>
+                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.operator.managed_shipments') }} &rarr;</div>
+            </a>
 
-            <div class="nex-inset p-4">
+            <a href="{{ route('shipments.index', ['status' => 'IN_TRANSIT']) }}" class="nex-inset p-4 block hover:border-pink-400 hover:bg-white hover:shadow-md transition cursor-pointer group">
                 <div class="flex items-center justify-between text-xs text-[#826871] mb-1.5">
-                    <span class="font-medium">{{ __('dashboard.operator.in_transit') }}</span>
+                    <span class="font-medium group-hover:text-[#BE2B5B] transition">{{ __('dashboard.operator.in_transit') }}</span>
                     <span class="p-1.5 rounded-lg bg-[#FCECF1] text-[#BE2B5B]">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     </span>
                 </div>
                 <div class="text-2xl font-extrabold text-[#BE2B5B] tabular-nums">{{ $metrics['in_transit'] }}</div>
-                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.operator.en_route') }}</div>
-            </div>
+                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.operator.en_route') }} &rarr;</div>
+            </a>
 
-            <div class="nex-inset p-4">
+            <a href="{{ route('shipments.index', ['status' => 'DELIVERED']) }}" class="nex-inset p-4 block hover:border-emerald-400 hover:bg-white hover:shadow-md transition cursor-pointer group">
                 <div class="flex items-center justify-between text-xs text-[#826871] mb-1.5">
-                    <span class="font-medium">{{ __('dashboard.operator.delivered') }}</span>
+                    <span class="font-medium group-hover:text-emerald-700 transition">{{ __('dashboard.operator.delivered') }}</span>
                     <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                     </span>
                 </div>
                 <div class="text-2xl font-extrabold text-emerald-700 tabular-nums">{{ $metrics['delivered'] }}</div>
-                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.operator.successfully_fulfilled') }}</div>
-            </div>
+                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.operator.successfully_fulfilled') }} &rarr;</div>
+            </a>
 
-            <div class="nex-inset p-4">
+            <a href="{{ route('shipments.index', ['delay_status' => 'DELAYED']) }}" class="nex-inset p-4 block hover:border-amber-400 hover:bg-white hover:shadow-md transition cursor-pointer group">
                 <div class="flex items-center justify-between text-xs text-[#826871] mb-1.5">
-                    <span class="font-medium">{{ __('dashboard.operator.delayed') }}</span>
+                    <span class="font-medium group-hover:text-amber-700 transition">{{ __('dashboard.operator.delayed') }}</span>
                     <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </span>
                 </div>
                 <div class="text-2xl font-extrabold text-amber-700 tabular-nums">{{ $metrics['delayed'] }}</div>
-                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.operator.exceeding_window') }}</div>
-            </div>
+                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.operator.exceeding_window') }} &rarr;</div>
+            </a>
 
-            <div class="nex-inset p-4 col-span-2 sm:col-span-1">
+            <a href="{{ route('exceptions.index', ['status' => 'OPEN']) }}" class="nex-inset p-4 col-span-2 sm:col-span-1 block hover:border-red-400 hover:bg-white hover:shadow-md transition cursor-pointer group">
                 <div class="flex items-center justify-between text-xs text-[#826871] mb-1.5">
-                    <span class="font-medium">{{ __('dashboard.operator.open_incidents') }}</span>
+                    <span class="font-medium group-hover:text-red-700 transition">{{ __('dashboard.operator.open_incidents') }}</span>
                     <span class="p-1.5 rounded-lg bg-red-50 text-red-600">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                     </span>
                 </div>
                 <div class="text-2xl font-extrabold text-red-700 tabular-nums">{{ $metrics['open_exceptions'] }}</div>
-                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.operator.requires_action') }}</div>
-            </div>
+                <div class="text-[11px] text-[#826871] mt-0.5">{{ __('dashboard.operator.requires_action') }} &rarr;</div>
+            </a>
         </div>
 
         <!-- Operational KPIs -->
