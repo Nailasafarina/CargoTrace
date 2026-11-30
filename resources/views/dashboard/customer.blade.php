@@ -138,7 +138,7 @@
                                 <a href="{{ route('shipments.show', $sh) }}" class="text-xs font-mono font-bold text-[#4A2C35] hover:text-[#C93565] hover:underline">
                                     {{ $sh->shipment_number }}
                                 </a>
-                                <span class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider {{ $sh->current_status->badgeClass() }}">
+                                <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider {{ $sh->current_status->badgeClass() }}">
                                     {{ $sh->current_status->label() }}
                                 </span>
                             </div>
