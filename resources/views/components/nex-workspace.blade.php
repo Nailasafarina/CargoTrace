@@ -743,8 +743,8 @@ document.addEventListener('DOMContentLoaded', function () {
             boxZoom: true,
             keyboard: true,
             tapHold: false,
-            zoomSnap: 0.25,
-            zoomDelta: 0.5,
+            zoomSnap: 1,
+            zoomDelta: 1,
             wheelPxPerZoomLevel: 120,
             wheelDebounceTime: 40,
             zoomAnimation: true,
@@ -757,6 +757,7 @@ document.addEventListener('DOMContentLoaded', function () {
             bounceAtZoomLimits: false,
             worldCopyJump: true,
             minZoom: 2,
+            maxZoom: 17,
             maxBounds: [[-85, -180], [85, 180]],
             maxBoundsViscosity: 0.2,
         });
@@ -772,12 +773,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         dashboardMap.attributionControl.setPrefix(false);
 
-        window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxNativeZoom: 17,
             maxZoom: 18,
             keepBuffer: 4,
             updateWhenZooming: false,
             updateWhenIdle: false,
-            attribution: 'Tiles &copy; Esri'
+            attribution: '&copy; OpenStreetMap contributors'
         }).addTo(dashboardMap);
 
         routeLayerGroup = window.L.featureGroup().addTo(dashboardMap);

@@ -712,8 +712,8 @@ document.addEventListener('DOMContentLoaded', function () {
         boxZoom: true,
         keyboard: true,
         tapHold: false,
-        zoomSnap: 0.25,
-        zoomDelta: 0.5,
+        zoomSnap: 1,
+        zoomDelta: 1,
         wheelPxPerZoomLevel: 120,
         wheelDebounceTime: 40,
         zoomAnimation: true,
@@ -726,6 +726,7 @@ document.addEventListener('DOMContentLoaded', function () {
         bounceAtZoomLimits: false,
         worldCopyJump: true,
         minZoom: 2,
+        maxZoom: 17,
         maxBounds: [[-85, -180], [85, 180]],
         maxBoundsViscosity: 0.2
     });
@@ -746,26 +747,28 @@ document.addEventListener('DOMContentLoaded', function () {
         } catch (e) {}
     }, 250);
 
+    const osmStandardLayer = LRef.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxNativeZoom: 17,
+        maxZoom: 18,
+        keepBuffer: 4,
+        updateWhenZooming: false,
+        updateWhenIdle: false,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="text-[#C93565] hover:underline font-medium">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
     const esriStreetLayer = LRef.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxNativeZoom: 17,
         maxZoom: 18,
         keepBuffer: 4,
         updateWhenZooming: false,
         updateWhenIdle: false,
         attribution: 'Tiles &copy; Esri'
-    }).addTo(map);
-
-    const osmStandardLayer = LRef.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        keepBuffer: 4,
-        updateWhenZooming: false,
-        updateWhenIdle: false,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="text-[#C93565] hover:underline font-medium">OpenStreetMap</a> contributors'
     });
 
     LRef.control.layers(
         {
+            'OpenStreetMap Standard': osmStandardLayer,
             'Clean Map (Esri Street)': esriStreetLayer,
-            'Detailed Map (OpenStreetMap)': osmStandardLayer,
         },
         null,
         { position: 'topright', collapsed: true }
@@ -931,14 +934,20 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function fitCorridor(animate = false) {
-        if (bounds.length > 0) {
+        if (bounds.length === 1) {
             if (animate) {
-                map.flyToBounds(bounds, { padding: [50, 50], maxZoom: 6, duration: 0.9 });
+                map.flyTo(bounds[0], 10, { duration: 0.9 });
             } else {
-                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 6 });
+                map.setView(bounds[0], 10);
+            }
+        } else if (bounds.length > 1) {
+            if (animate) {
+                map.flyToBounds(bounds, { padding: [50, 50], maxZoom: 12, duration: 0.9 });
+            } else {
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 12 });
             }
         } else {
-            map.setView([15, 60], 3);
+            map.setView([20, 60], 2);
         }
     }
 
