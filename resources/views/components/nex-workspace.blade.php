@@ -738,7 +738,7 @@ document.addEventListener('DOMContentLoaded', function () {
             attributionControl: true,
             dragging: true,
             touchZoom: true,
-            scrollWheelZoom: true,
+            scrollWheelZoom: false,
             doubleClickZoom: true,
             boxZoom: true,
             keyboard: true,
@@ -763,10 +763,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (dashboardMap.dragging) dashboardMap.dragging.enable();
         if (dashboardMap.touchZoom) dashboardMap.touchZoom.enable();
-        if (dashboardMap.scrollWheelZoom) dashboardMap.scrollWheelZoom.enable();
         if (dashboardMap.doubleClickZoom) dashboardMap.doubleClickZoom.enable();
         if (dashboardMap.boxZoom) dashboardMap.boxZoom.enable();
         if (dashboardMap.keyboard) dashboardMap.keyboard.enable();
+        if (typeof window.attachCooperativeScrollZoom === 'function') {
+            window.attachCooperativeScrollZoom(dashboardMap);
+        }
 
         dashboardMap.attributionControl.setPrefix(false);
 
