@@ -17,7 +17,7 @@ return [
     'status' => [
         'open' => 'Terbuka',
         'investigating' => 'Dalam Penyelidikan',
-        'resolved' => 'Selesai & Selesai',
+        'resolved' => 'Selesai',
     ],
 
     'severity' => [
