@@ -42,5 +42,8 @@ return [
         'exception_logged' => 'EXCEPTION_LOGGED',
         'exception_resolved' => 'EXCEPTION_RESOLVED',
         'setting_updated' => 'SETTING_UPDATED',
+        'SHIPMENT_CREATED' => 'SHIPMENT_CREATED',
+        'USER_CREATED' => 'USER_CREATED',
+        'USER_ROLE_UPDATED' => 'USER_ROLE_UPDATED',
     ],
 ];

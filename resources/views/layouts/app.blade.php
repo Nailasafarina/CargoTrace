@@ -54,6 +54,13 @@
                         <span>{{ __('common.navigation.shipments') }}</span>
                     </a>
 
+                    <a
+                        href="{{ route('exceptions.index') }}"
+                        class="flex items-center justify-between px-4 py-3 rounded-2xl transition-all duration-150 {{ request()->routeIs('exceptions.*') ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold shadow-2xs' : 'text-[#8A6D76] hover:text-[#4A2C35] hover:bg-[#FAF3F6] font-medium' }}"
+                    >
+                        <span>{{ __('common.navigation.exceptions') }}</span>
+                    </a>
+
                     @if (Auth::user()->isAdmin() || Auth::user()->isOperator())
                         <a
                             href="{{ route('carriers.index') }}"
@@ -83,6 +90,13 @@
                     </a>
 
                     @if (Auth::user()->isAdmin())
+                        <a
+                            href="{{ route('admin.users.index') }}"
+                            class="flex items-center justify-between px-4 py-3 rounded-2xl transition-all duration-150 {{ request()->routeIs('admin.users.*') ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold shadow-2xs' : 'text-[#8A6D76] hover:text-[#4A2C35] hover:bg-[#FAF3F6] font-medium' }}"
+                        >
+                            <span>{{ __('common.navigation.users') }}</span>
+                        </a>
+
                         <a
                             href="{{ route('admin.audit-logs.index') }}"
                             class="flex items-center justify-between px-4 py-3 rounded-2xl transition-all duration-150 {{ request()->routeIs('admin.audit-logs.*') ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold shadow-2xs' : 'text-[#8A6D76] hover:text-[#4A2C35] hover:bg-[#FAF3F6] font-medium' }}"
@@ -179,6 +193,7 @@
                 <div class="space-y-1">
                     <a href="{{ $dashboardRoute }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ $isDashboardActive ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold' : 'text-[#8A6D76] font-medium hover:bg-[#FAF3F6]' }}">{{ __('common.navigation.dashboard') }}</a>
                     <a href="{{ route('shipments.index') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('shipments.*') ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold' : 'text-[#8A6D76] font-medium hover:bg-[#FAF3F6]' }}">{{ __('common.navigation.shipments') }}</a>
+                    <a href="{{ route('exceptions.index') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('exceptions.*') ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold' : 'text-[#8A6D76] font-medium hover:bg-[#FAF3F6]' }}">{{ __('common.navigation.exceptions') }}</a>
                     @if (Auth::user()->isAdmin() || Auth::user()->isOperator())
                         <a href="{{ route('carriers.index') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('carriers.*') ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold' : 'text-[#8A6D76] font-medium hover:bg-[#FAF3F6]' }}">{{ __('common.navigation.carriers') }}</a>
                         <a href="{{ route('locations.index') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('locations.*') ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold' : 'text-[#8A6D76] font-medium hover:bg-[#FAF3F6]' }}">{{ __('common.navigation.locations') }}</a>
@@ -190,6 +205,7 @@
                         @endif
                     </a>
                     @if (Auth::user()->isAdmin())
+                        <a href="{{ route('admin.users.index') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.users.*') ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold' : 'text-[#8A6D76] font-medium hover:bg-[#FAF3F6]' }}">{{ __('common.navigation.users') }}</a>
                         <a href="{{ route('admin.audit-logs.index') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.audit-logs.*') ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold' : 'text-[#8A6D76] font-medium hover:bg-[#FAF3F6]' }}">{{ __('common.navigation.audit_logs') }}</a>
                         <a href="{{ route('admin.settings.index') }}" class="block px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.settings.*') ? 'bg-[#F7C9D9] text-[#4A2C35] font-bold' : 'text-[#8A6D76] font-medium hover:bg-[#FAF3F6]' }}">{{ __('common.navigation.settings') }}</a>
                     @endif

@@ -252,22 +252,25 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <button
                                 type="button"
-                                onclick="fillDemo('admin@cargotrace.test', 'Password123!')"
-                                class="px-2.5 py-2 rounded-xl bg-[#FCECF1] hover:bg-[#BE2B5B] text-[#BE2B5B] hover:text-white border border-[#F3D5DF] text-[11px] font-semibold leading-tight transition cursor-pointer text-center flex items-center justify-center min-h-[38px] shadow-2xs"
+                                data-demo-role-btn
+                                onclick="fillDemo('admin@cargotrace.test', 'Password123!', this)"
+                                class="px-2.5 py-2 rounded-xl bg-white hover:bg-[#BE2B5B] text-[#4A2C35] hover:text-white border border-[#EFE4E8] text-[11px] font-semibold leading-tight transition cursor-pointer text-center flex items-center justify-center min-h-[38px] shadow-2xs"
                             >
                                 {{ __('common.roles.admin') }}
                             </button>
                             <button
                                 type="button"
-                                onclick="fillDemo('operator@cargotrace.test', 'Password123!')"
-                                class="px-2.5 py-2 rounded-xl bg-[#BE2B5B] hover:bg-[#A0224B] text-white text-[11px] font-semibold leading-tight transition cursor-pointer text-center flex items-center justify-center min-h-[38px] shadow-2xs"
+                                data-demo-role-btn
+                                onclick="fillDemo('operator@cargotrace.test', 'Password123!', this)"
+                                class="px-2.5 py-2 rounded-xl bg-white hover:bg-[#BE2B5B] text-[#4A2C35] hover:text-white border border-[#EFE4E8] text-[11px] font-semibold leading-tight transition cursor-pointer text-center flex items-center justify-center min-h-[38px] shadow-2xs"
                             >
                                 {{ __('common.roles.operator') }}
                             </button>
                             <button
                                 type="button"
-                                onclick="fillDemo('customer1@cargotrace.test', 'Password123!')"
-                                class="px-2.5 py-2 rounded-xl bg-white hover:bg-[#FCECF1] text-[#4A2C35] hover:text-[#BE2B5B] border border-[#EFE4E8] text-[11px] font-semibold leading-tight transition cursor-pointer text-center flex items-center justify-center min-h-[38px] shadow-2xs"
+                                data-demo-role-btn
+                                onclick="fillDemo('customer1@cargotrace.test', 'Password123!', this)"
+                                class="px-2.5 py-2 rounded-xl bg-white hover:bg-[#BE2B5B] text-[#4A2C35] hover:text-white border border-[#EFE4E8] text-[11px] font-semibold leading-tight transition cursor-pointer text-center flex items-center justify-center min-h-[38px] shadow-2xs"
                             >
                                 {{ __('common.roles.customer') }}
                             </button>
@@ -388,9 +391,18 @@
     </div>
 
     <script>
-        function fillDemo(email, password) {
+        function fillDemo(email, password, clickedBtn) {
             document.getElementById('email').value = email;
             document.getElementById('password').value = password;
+            document.querySelectorAll('[data-demo-role-btn]').forEach(btn => {
+                const isActive = btn === clickedBtn;
+                btn.classList.toggle('bg-[#BE2B5B]', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('border-[#BE2B5B]', isActive);
+                btn.classList.toggle('bg-white', !isActive);
+                btn.classList.toggle('text-[#4A2C35]', !isActive);
+                btn.classList.toggle('border-[#EFE4E8]', !isActive);
+            });
         }
 
         function togglePasswordVisibility() {

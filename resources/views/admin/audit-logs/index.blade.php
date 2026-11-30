@@ -60,8 +60,21 @@
                     <select name="entity_type" class="w-full h-10 rounded-xl bg-white border border-[#E5DCE0] px-3 text-xs text-[#1A1718] focus:border-[#BE2B5B] focus:ring-2 focus:ring-[#BE2B5B]/20 focus:outline-none transition">
                         <option value="">{{ __('audit.all_entities') }}</option>
                         @foreach($entityTypes as $ent)
+                            @php
+                                $baseEnt = class_basename($ent);
+                                $entLabel = app()->getLocale() === 'id' ? match ($baseEnt) {
+                                    'Shipment' => 'Pengiriman',
+                                    'ShipmentException' => 'Pengecualian',
+                                    'TrackingEvent' => 'Riwayat Pelacakan',
+                                    'Carrier' => 'Operator',
+                                    'Location' => 'Lokasi',
+                                    'User' => 'Pengguna',
+                                    'Setting' => 'Pengaturan',
+                                    default => $baseEnt,
+                                } : $baseEnt;
+                            @endphp
                             <option value="{{ $ent }}" {{ request('entity_type') === $ent ? 'selected' : '' }}>
-                                {{ class_basename($ent) }}
+                                {{ $entLabel }}
                             </option>
                         @endforeach
                     </select>

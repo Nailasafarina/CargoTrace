@@ -150,7 +150,7 @@
                 </h2>
                 <p class="text-xs text-[#8C737B] mt-0.5">{{ __('dashboard.operator.action_queue_desc') }}</p>
             </div>
-            <a href="{{ route('shipments.index', ['delay_status' => 'DELAYED_HIGH']) }}" class="text-xs text-[#C93565] hover:underline font-semibold">
+            <a href="{{ route('shipments.index', ['delay_status' => 'HIGH']) }}" class="text-xs text-[#C93565] hover:underline font-semibold">
                 {{ __('dashboard.operator.view_critical_delayed') }} &rarr;
             </a>
         </div>

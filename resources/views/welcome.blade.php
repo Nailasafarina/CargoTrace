@@ -101,6 +101,59 @@
                             {{ __('welcome.explore_services') }}
                         </a>
                     </div>
+
+                    <!-- Public Shipment Quick-Track Search Form -->
+                    <form method="GET" action="{{ route('home') }}" class="pt-2 max-w-xl">
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white rounded-2xl border border-[#EFE6EA] p-1.5 shadow-sm">
+                            <input
+                                type="text"
+                                name="track"
+                                value="{{ $trackQuery ?? '' }}"
+                                placeholder="{{ $isId ? 'Lacak nomor resi (contoh: CT-SEA-EUR-2026-001)...' : 'Track shipment number (e.g. CT-SEA-EUR-2026-001)...' }}"
+                                class="flex-1 px-3.5 py-2 rounded-xl text-xs sm:text-sm text-[#4A2C35] bg-transparent focus:outline-none font-mono"
+                                aria-label="{{ $isId ? 'Nomor Pelacakan Pengiriman' : 'Shipment Tracking Number' }}"
+                            >
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#BE2B5B] hover:bg-[#A0224B] text-white text-xs font-bold transition cursor-pointer whitespace-nowrap">
+                                {{ $isId ? 'Lacak Kargo' : 'Track Cargo' }}
+                            </button>
+                        </div>
+                    </form>
+
+                    @if(!empty($trackQuery))
+                        @if(!empty($trackedShipment))
+                            @php
+                                $latestTrackedEv = $trackedShipment->trackingEvents->sortBy('occurred_at')->last();
+                            @endphp
+                            <div class="bg-white rounded-2xl border border-[#F8C9DC] p-4 shadow-sm space-y-2.5 max-w-xl">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="font-mono text-xs sm:text-sm font-extrabold text-[#4A2C35]">
+                                        {{ $trackedShipment->shipment_number }}
+                                    </div>
+                                    <span class="inline-flex items-center justify-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $trackedShipment->current_status->badgeClasses() }}">
+                                        {{ $trackedShipment->current_status->label() }}
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                                    <div class="bg-[#FAF7F8] rounded-xl p-2.5 border border-[#EFE6EA]">
+                                        <span class="text-[10px] text-[#826871] block">{{ $isId ? 'Rute Koridor' : 'Corridor Route' }}</span>
+                                        <span class="font-bold text-[#4A2C35]">{{ $trackedShipment->originLocation?->city }} &rarr; {{ $trackedShipment->destinationLocation?->city }}</span>
+                                    </div>
+                                    <div class="bg-[#FAF7F8] rounded-xl p-2.5 border border-[#EFE6EA]">
+                                        <span class="text-[10px] text-[#826871] block">{{ $isId ? 'Operator' : 'Carrier' }}</span>
+                                        <span class="font-bold text-[#4A2C35]">{{ $trackedShipment->carrier?->name }}</span>
+                                    </div>
+                                    <div class="bg-[#FAF7F8] rounded-xl p-2.5 border border-[#EFE6EA] col-span-2 sm:col-span-1">
+                                        <span class="text-[10px] text-[#826871] block">{{ $isId ? 'Posisi Terakhir' : 'Latest Position' }}</span>
+                                        <span class="font-bold text-[#4A2C35]">{{ $latestTrackedEv?->location?->city ?? $trackedShipment->originLocation?->city }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        @else
+                            <div class="bg-rose-50 rounded-2xl border border-rose-200 px-4 py-3 text-xs text-rose-800 font-medium max-w-xl">
+                                {{ $isId ? "Nomor pengiriman \"{$trackQuery}\" tidak ditemukan. Contoh valid: CT-SEA-EUR-2026-001." : "Shipment number \"{$trackQuery}\" was not found. Valid example: CT-SEA-EUR-2026-001." }}
+                            </div>
+                        @endif
+                    @endif
                 </div>
 
                 <!-- Right Hero Visual Stage: Clean Soft Blush Stage + Studio Truck + Telemetry Card -->
@@ -117,7 +170,7 @@
                                 <span class="text-xs sm:text-sm font-bold text-[#4A2C35] truncate">{{ __('common.navigation.shipments') }}</span>
                             </div>
                             <span class="px-2.5 sm:px-3 py-1 rounded-full bg-white text-[#BE2B5B] border border-[#EFE6EA] text-[10px] sm:text-[11px] font-bold shadow-2xs whitespace-nowrap">
-                                OpenStreetMap + Live Telemetry
+                                {{ $isId ? 'OpenStreetMap + Telemetri Langsung' : 'OpenStreetMap + Live Telemetry' }}
                             </span>
                         </div>
 
@@ -143,7 +196,7 @@
                                         <span class="font-bold text-[#4A2C35]">A1</span>
                                         <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
                                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                            Ready
+                                            {{ $isId ? 'Siap' : 'Ready' }}
                                         </span>
                                     </div>
                                     <div class="text-xs font-bold text-[#4A2C35] font-mono">CT-ROT-SIN</div>
@@ -154,10 +207,10 @@
                                         <span class="font-bold text-[#BE2B5B]">A9</span>
                                         <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#BE2B5B]">
                                             <span class="w-2 h-2 rounded-full bg-[#BE2B5B]"></span>
-                                            Live
+                                            {{ $isId ? 'Langsung' : 'Live' }}
                                         </span>
                                     </div>
-                                    <div class="text-xs font-bold text-[#4A2C35] font-mono relative z-10">IN_TRANSIT</div>
+                                    <div class="text-xs font-bold text-[#4A2C35] font-mono relative z-10">{{ __('shipments.status.in_transit') }}</div>
                                 </div>
                             </div>
                         </div>
@@ -378,8 +431,8 @@
                                 <div class="text-sm font-bold text-[#4A2C35]">{{ $isId ? 'Lacak Pengiriman Anda' : 'Track Your Shipment' }}</div>
                                 <div class="text-[11px] text-[#826871]">CT-ROT-SIN &bull; Port of Tanjung Priok &rarr; Port of Rotterdam</div>
                             </div>
-                            <span class="px-3 py-1 rounded-full bg-[#FCECF1] text-[#BE2B5B] text-[10px] font-bold uppercase">
-                                IN_TRANSIT
+                            <span class="px-3 py-1 rounded-full bg-[#FCECF1] text-[#BE2B5B] text-[10px] font-bold uppercase whitespace-nowrap">
+                                {{ __('shipments.status.in_transit') }}
                             </span>
                         </div>
 
@@ -408,28 +461,28 @@
                                 <div class="w-7 h-7 mx-auto rounded-full bg-[#FCECF1] text-[#BE2B5B] flex items-center justify-center text-xs font-bold">
                                     ✓
                                 </div>
-                                <div class="text-[11px] font-bold text-[#4A2C35]">Booked</div>
+                                <div class="text-[11px] font-bold text-[#4A2C35]">{{ __('shipments.status.booked') }}</div>
                                 <div class="text-[9.5px] text-[#826871]">Jakarta</div>
                             </div>
                             <div class="space-y-1">
                                 <div class="w-7 h-7 mx-auto rounded-full bg-[#FCECF1] text-[#BE2B5B] flex items-center justify-center text-xs font-bold">
                                     ✓
                                 </div>
-                                <div class="text-[11px] font-bold text-[#4A2C35]">Picked Up</div>
+                                <div class="text-[11px] font-bold text-[#4A2C35]">{{ __('shipments.status.picked_up') }}</div>
                                 <div class="text-[9.5px] text-[#826871]">Tanjung Priok</div>
                             </div>
                             <div class="space-y-1">
                                 <div class="w-7 h-7 mx-auto rounded-full bg-[#BE2B5B] text-white flex items-center justify-center text-xs font-bold shadow-xs">
                                     &bull;
                                 </div>
-                                <div class="text-[11px] font-bold text-[#BE2B5B]">In Transit</div>
+                                <div class="text-[11px] font-bold text-[#BE2B5B]">{{ __('shipments.status.in_transit') }}</div>
                                 <div class="text-[9.5px] text-[#826871]">Singapore Hub</div>
                             </div>
                             <div class="space-y-1">
                                 <div class="w-7 h-7 mx-auto rounded-full bg-[#FAF7F8] text-[#826871] border border-[#EFE6EA] flex items-center justify-center text-xs font-bold">
                                     &rarr;
                                 </div>
-                                <div class="text-[11px] font-semibold text-[#826871]">Delivered</div>
+                                <div class="text-[11px] font-semibold text-[#826871]">{{ __('shipments.status.delivered') }}</div>
                                 <div class="text-[9.5px] text-[#826871]">Rotterdam</div>
                             </div>
                         </div>

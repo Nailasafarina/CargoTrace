@@ -25,14 +25,33 @@ class AuditLogController extends Controller
             $query->where('user_id', $actorId);
         }
 
-        // Filter by Action (e.g. created, updated, deleted, status_updated, exception_logged, setting_updated)
+        // Filter by Action (supports both exact action names and quick-filter tokens like created, updated, status_updated, exception_logged)
         if ($action = $request->input('action')) {
-            $query->where('action', $action);
+            $normalizedAction = strtolower(trim($action));
+            $query->where(function ($q) use ($action, $normalizedAction) {
+                $q->where('action', $action)
+                    ->orWhere('action', 'like', '%'.strtoupper($action).'%');
+
+                if ($normalizedAction === 'status_updated') {
+                    $q->orWhere('action', 'like', '%STATUS%')
+                        ->orWhere('action', 'like', '%TRACKING%');
+                } elseif ($normalizedAction === 'exception_logged') {
+                    $q->orWhere('action', 'like', '%EXCEPTION%');
+                } elseif ($normalizedAction === 'setting_updated') {
+                    $q->orWhere('action', 'like', '%SETTING%')
+                        ->orWhere('action', 'like', '%THRESHOLD%');
+                }
+            });
         }
 
-        // Filter by Entity Type (e.g. Shipment, ShipmentException, TrackingEvent, Setting, Carrier, Location)
+        // Filter by Entity Type (matches both short class basename e.g. 'Shipment' and FQCN 'App\Models\Shipment')
         if ($entityType = $request->input('entity_type')) {
-            $query->where('entity_type', $entityType);
+            $baseEntity = class_basename($entityType);
+            $query->where(function ($q) use ($entityType, $baseEntity) {
+                $q->where('entity_type', $entityType)
+                    ->orWhere('entity_type', $baseEntity)
+                    ->orWhere('entity_type', 'App\\Models\\'.$baseEntity);
+            });
         }
 
         // Filter by Date Range
