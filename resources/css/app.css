@@ -158,10 +158,36 @@ canvas {
     );
 }
 
-/* OpenStreetMap & Leaflet Styling (native hardware-accelerated zoom preserved) */
+/* OpenStreetMap & Leaflet Styling (native hardware-accelerated zoom & Google Maps-like free dragging preserved) */
 .leaflet-container {
     font-family: inherit !important;
     background: #F5EDF0 !important;
+    cursor: grab !important;
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+.leaflet-dragging .leaflet-container,
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+    cursor: grabbing !important;
+}
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-map-pane svg,
+.leaflet-map-pane canvas {
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+}
+
+.leaflet-tile {
+    max-width: none !important;
 }
 
 .leaflet-zoom-animated {
