@@ -703,7 +703,7 @@ document.addEventListener('DOMContentLoaded', function () {
         zoomControl: true,
         dragging: true,
         touchZoom: true,
-        scrollWheelZoom: true,
+        scrollWheelZoom: false,
         doubleClickZoom: true,
         boxZoom: true,
         keyboard: true,
@@ -728,10 +728,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (map.dragging) map.dragging.enable();
     if (map.touchZoom) map.touchZoom.enable();
-    if (map.scrollWheelZoom) map.scrollWheelZoom.enable();
     if (map.doubleClickZoom) map.doubleClickZoom.enable();
     if (map.boxZoom) map.boxZoom.enable();
     if (map.keyboard) map.keyboard.enable();
+    if (typeof window.attachCooperativeScrollZoom === 'function') {
+        window.attachCooperativeScrollZoom(map);
+    }
 
     setTimeout(() => {
         try {

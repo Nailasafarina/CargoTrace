@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import {
     SMOOTH_MAP_OPTIONS,
+    attachCooperativeScrollZoom,
     escapeHtml,
     isValidCoordinate,
     getPinStyle,
@@ -10,6 +11,7 @@ import {
 if (typeof window !== 'undefined') {
     window.buildCurvedSegment = buildCurvedSegment;
     window.SMOOTH_MAP_OPTIONS = SMOOTH_MAP_OPTIONS;
+    window.attachCooperativeScrollZoom = attachCooperativeScrollZoom;
     window.escapeHtml = escapeHtml;
 }
 
@@ -133,10 +135,10 @@ function setupResizeObserver(map, container) {
     try {
         if (map.dragging) map.dragging.enable();
         if (map.touchZoom) map.touchZoom.enable();
-        if (map.scrollWheelZoom) map.scrollWheelZoom.enable();
         if (map.doubleClickZoom) map.doubleClickZoom.enable();
         if (map.boxZoom) map.boxZoom.enable();
         if (map.keyboard) map.keyboard.enable();
+        attachCooperativeScrollZoom(map);
     } catch (e) {}
 
     setTimeout(() => {

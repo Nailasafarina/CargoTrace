@@ -7,7 +7,7 @@ export const SMOOTH_MAP_OPTIONS = {
     zoomControl: true,
     dragging: true,
     touchZoom: true,
-    scrollWheelZoom: true,
+    scrollWheelZoom: false,
     doubleClickZoom: true,
     boxZoom: true,
     keyboard: true,
@@ -29,6 +29,135 @@ export const SMOOTH_MAP_OPTIONS = {
     maxBounds: [[-85, -180], [85, 180]],
     maxBoundsViscosity: 0.2,
 };
+
+/**
+ * Attach Google Maps-style Ctrl/Cmd + scroll wheel zoom so regular vertical scrolling
+ * scrolls the web page naturally without trapping the user inside the map.
+ */
+export function attachCooperativeScrollZoom(map) {
+    if (!map || typeof map.getContainer !== 'function') {
+        return;
+    }
+
+    const container = map.getContainer();
+    if (!container || container._cooperativeScrollAttached) {
+        return;
+    }
+    container._cooperativeScrollAttached = true;
+
+    try {
+        if (map.scrollWheelZoom) {
+            map.scrollWheelZoom.disable();
+        }
+        if (map.dragging) {
+            map.dragging.enable();
+        }
+        if (map.touchZoom) {
+            map.touchZoom.enable();
+        }
+    } catch (e) {}
+
+    let hintEl = null;
+    let hintTimeout = null;
+    let lastWheelZoomAt = 0;
+
+    function getHintMessage() {
+        const lang = (document.documentElement.getAttribute('lang') || 'id').toLowerCase();
+        return lang.startsWith('en')
+            ? 'Use Ctrl + scroll to zoom the map'
+            : 'Gunakan Ctrl + scroll untuk zoom peta';
+    }
+
+    function showScrollHint() {
+        if (!hintEl) {
+            hintEl = document.createElement('div');
+            hintEl.className = 'cargotrace-ctrl-scroll-hint';
+            hintEl.style.cssText = [
+                'position:absolute',
+                'inset:0',
+                'z-index:850',
+                'display:flex',
+                'align-items:center',
+                'justify-content:center',
+                'pointer-events:none',
+                'background:rgba(26, 23, 24, 0.28)',
+                'backdrop-filter:blur(1.5px)',
+                'opacity:0',
+                'transition:opacity 180ms ease',
+            ].join(';');
+
+            const badge = document.createElement('div');
+            badge.style.cssText = [
+                'padding:8px 16px',
+                'border-radius:9999px',
+                'background:rgba(26, 23, 24, 0.86)',
+                'color:#ffffff',
+                'font-size:12px',
+                'font-weight:600',
+                'letter-spacing:0.01em',
+                'box-shadow:0 10px 24px rgba(0,0,0,0.22)',
+                'border:1px solid rgba(255,255,255,0.16)',
+                'text-align:center',
+            ].join(';');
+            badge.textContent = getHintMessage();
+            hintEl.appendChild(badge);
+            container.appendChild(hintEl);
+        } else if (hintEl.firstChild) {
+            hintEl.firstChild.textContent = getHintMessage();
+        }
+
+        requestAnimationFrame(() => {
+            if (hintEl) hintEl.style.opacity = '1';
+        });
+
+        if (hintTimeout) {
+            clearTimeout(hintTimeout);
+        }
+        hintTimeout = setTimeout(() => {
+            if (hintEl) {
+                hintEl.style.opacity = '0';
+            }
+        }, 1450);
+    }
+
+    container.addEventListener(
+        'wheel',
+        function (e) {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                if (hintEl) {
+                    hintEl.style.opacity = '0';
+                }
+
+                const now = performance.now();
+                if (now - lastWheelZoomAt < 45) {
+                    return;
+                }
+                lastWheelZoomAt = now;
+
+                const delta = e.deltaY < 0 ? 0.5 : -0.5;
+                const targetZoom = Math.max(
+                    map.getMinZoom ? map.getMinZoom() : 2,
+                    Math.min(map.getMaxZoom ? map.getMaxZoom() : 18, map.getZoom() + delta)
+                );
+
+                if (typeof map.setZoomAround === 'function') {
+                    const rect = container.getBoundingClientRect();
+                    const containerPoint = [e.clientX - rect.left, e.clientY - rect.top];
+                    map.setZoomAround(containerPoint, targetZoom, { animate: true });
+                } else {
+                    map.setZoom(targetZoom, { animate: true });
+                }
+            } else {
+                // Do NOT preventDefault so the browser scrolls the page naturally up and down
+                showScrollHint();
+            }
+        },
+        { passive: false }
+    );
+}
 
 /**
  * Escape HTML entities to prevent DOM-based XSS inside Leaflet popups.
