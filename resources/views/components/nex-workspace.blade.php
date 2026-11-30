@@ -98,10 +98,15 @@
         <!-- Left Column (5 Cols on XL): Active Carrier Card & Shipment Plannings -->
         <div class="xl:col-span-5 flex flex-col justify-between gap-3.5">
             <!-- Active Carrier / Vehicle Card (Spacious so Carrier Name & Shipment Code Never Truncate to 'CM...') -->
-            <div class="bg-white rounded-2xl border border-[#EFE6EA] px-4 py-3.5 shadow-sm flex items-center justify-between gap-3">
+            <a
+                id="ws-top-carrier-card"
+                href="{{ $firstShipment['show_url'] }}"
+                title="{{ __('dashboard.workspace.inspect_shipment_tooltip') }}"
+                class="group bg-white rounded-2xl border border-[#EFE6EA] hover:border-pink-400 hover:shadow-md px-4 py-3.5 shadow-sm flex items-center justify-between gap-3 transition cursor-pointer"
+            >
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span id="ws-carrier-title" class="text-sm font-extrabold text-[#1A1718] leading-snug">{{ $firstShipment['carrier_name'] }}</span>
+                        <span id="ws-carrier-title" class="text-sm font-extrabold text-[#1A1718] group-hover:text-[#BE2B5B] transition leading-snug">{{ $firstShipment['carrier_name'] }}</span>
                         <span id="ws-top-status-pill" class="px-2.5 py-0.5 rounded-full bg-[#FCECF1] text-[#BE2B5B] text-[10px] font-bold whitespace-nowrap shrink-0">
                             {{ $firstShipment['status_label'] }}
                         </span>
@@ -114,10 +119,10 @@
                     <img
                         src="{{ asset('images/fleet-truck-mini.png') }}"
                         alt="Active fleet transport unit"
-                        class="w-full h-full object-contain"
+                        class="w-full h-full object-contain transition-transform group-hover:scale-105"
                     />
                 </div>
-            </div>
+            </a>
 
             <!-- Shipment Plannings Card -->
             <div class="bg-white rounded-2xl border border-[#EFE6EA] p-5 shadow-sm space-y-3.5">
@@ -147,7 +152,7 @@
                         <a href="{{ route('shipments.index') }}" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#BE2B5B] hover:bg-[#A0224B] text-white text-xs font-semibold shadow-2xs transition whitespace-nowrap">
                             <span>{{ __('dashboard.workspace.my_shipments') }}</span>
                         </a>
-                        <a id="ws-directory-link" href="{{ $firstShipment['show_url'] }}" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF7F8] hover:bg-[#FCECF1] border border-[#EFE6EA] text-[#1A1718] hover:text-[#BE2B5B] text-xs font-semibold transition whitespace-nowrap">
+                        <a id="ws-inspect-cargo-link" href="{{ $firstShipment['show_url'] }}" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF7F8] hover:bg-[#FCECF1] border border-[#EFE6EA] text-[#1A1718] hover:text-[#BE2B5B] text-xs font-semibold transition whitespace-nowrap">
                             <span>{{ __('dashboard.workspace.inspect_cargo') }}</span>
                         </a>
                     @endif
@@ -166,10 +171,13 @@
                         <button
                             type="button"
                             onclick="window.selectCargoWorkspaceShipment({{ $idx }})"
+                            ondblclick="window.openCargoWorkspaceShipment({{ $idx }})"
                             data-ws-row="{{ $idx }}"
+                            data-ws-shipment-id="{{ $ws['id'] }}"
                             data-ws-status="{{ $ws['status_value'] }}"
                             data-ws-delayed="{{ $ws['is_delayed'] ? '1' : '0' }}"
-                            class="w-full grid grid-cols-12 gap-2 items-center py-2 px-2.5 rounded-xl text-xs transition cursor-pointer text-left {{ $idx === 0 ? 'bg-[#FCECF1] text-[#1A1718] font-semibold' : 'hover:bg-[#FAF7F8] text-[#6B6467]' }}"
+                            title="{{ $ws['number'] }} ({{ $ws['origin_city'] }} → {{ $ws['dest_city'] }})"
+                            class="w-full grid grid-cols-12 gap-2 items-center py-2 px-2.5 rounded-xl text-xs border border-transparent hover:border-pink-200 transition cursor-pointer text-left {{ $idx === 0 ? 'bg-[#FCECF1] text-[#1A1718] font-semibold' : 'hover:bg-[#FAF7F8] text-[#6B6467]' }}"
                         >
                             <div class="col-span-2 flex items-center gap-1.5 text-[#1A1718]">
                                 <svg class="w-3.5 h-3.5 text-[#BE2B5B] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -199,14 +207,21 @@
             <!-- Mobile Compact Cargo Bays Grid (< lg) -->
             <div class="grid grid-cols-2 gap-3 lg:hidden">
                 @foreach([['bay' => 'A1', 'idx' => 1, 'sh' => $bayA1], ['bay' => 'A3', 'idx' => 2, 'sh' => $bayA3], ['bay' => 'A5', 'idx' => 3, 'sh' => $bayA5], ['bay' => 'A6', 'idx' => 0, 'sh' => $bayA6]] as $slot)
+                    @php
+                        $mobileSlotIdx = isset($workspaceShipments[$slot['idx']]) ? $slot['idx'] : 0;
+                    @endphp
                     <button
                         type="button"
-                        onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[$slot['idx']]) ? $slot['idx'] : 0 }})"
-                        data-ws-bay="{{ isset($workspaceShipments[$slot['idx']]) ? $slot['idx'] : 0 }}"
-                        class="cargo-bay-hatch rounded-xl p-3 text-left flex flex-col justify-between h-28 border-[1.5px] {{ $slot['idx'] === 0 ? 'border-[#BE2B5B]' : 'border-[#EFE6EA]' }} shadow-2xs cursor-pointer overflow-hidden min-w-0"
+                        onclick="window.selectCargoWorkspaceShipment({{ $mobileSlotIdx }}, true)"
+                        ondblclick="window.openCargoWorkspaceShipment({{ $mobileSlotIdx }})"
+                        data-ws-bay="{{ $mobileSlotIdx }}"
+                        data-bay-slot="{{ $slot['bay'] }}"
+                        data-bay-mobile="1"
+                        title="{{ $slot['sh']['number'] }} ({{ $slot['sh']['origin_city'] }} → {{ $slot['sh']['dest_city'] }})"
+                        class="cargo-bay-hatch rounded-xl p-3 text-left flex flex-col justify-between h-28 border-[1.5px] {{ $slot['idx'] === 0 ? 'border-[#BE2B5B]' : 'border-[#EFE6EA]' }} hover:border-pink-400 hover:shadow-md transition shadow-2xs cursor-pointer overflow-hidden min-w-0"
                     >
                         <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
-                            <span class="text-xs font-bold text-[#1A1718] shrink-0">{{ $slot['bay'] }}</span>
+                            <span data-bay-label class="text-xs {{ $slot['idx'] === 0 ? 'font-extrabold text-[#BE2B5B]' : 'font-bold text-[#1A1718]' }} shrink-0">{{ $slot['bay'] }}</span>
                             <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B6467] min-w-0">
                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $slot['sh']['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
                                 <span class="text-[11px] truncate">{{ $slot['sh']['bay_status'] ?? $slot['sh']['status_short'] }}</span>
@@ -241,13 +256,15 @@
                                     <!-- Top Row: Bay A1 -->
                                     <button
                                         type="button"
-                                        onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[1]) ? 1 : 0 }})"
+                                        onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[1]) ? 1 : 0 }}, true)"
+                                        ondblclick="window.openCargoWorkspaceShipment({{ isset($workspaceShipments[1]) ? 1 : 0 }})"
                                         data-ws-bay="{{ isset($workspaceShipments[1]) ? 1 : 0 }}"
                                         data-bay-slot="A1"
-                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
+                                        title="{{ $bayA1['number'] }} ({{ $bayA1['origin_city'] }} → {{ $bayA1['dest_city'] }})"
+                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-pink-400 hover:shadow-md shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
                                     >
                                         <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
-                                            <span class="text-xs font-bold text-[#1A1718] shrink-0">A1</span>
+                                            <span data-bay-label class="text-xs font-bold text-[#1A1718] shrink-0">A1</span>
                                             <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B6467] min-w-0">
                                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA1['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
                                                 <span class="text-[11px] truncate">{{ $bayA1['bay_status'] ?? $bayA1['status_short'] }}</span>
@@ -262,7 +279,7 @@
                                     <!-- Top Row: Bay A2 (Add Slot) -->
                                     <a
                                         href="{{ $createUrl }}"
-                                        class="group relative h-[96px] rounded-xl bg-white p-2.5 flex flex-col justify-between border-[1.5px] border-[#BE2B5B] hover:border-[#E04879] shadow-2xs transition overflow-hidden min-w-0"
+                                        class="group relative h-[96px] rounded-xl bg-white p-2.5 flex flex-col justify-between border-[1.5px] border-[#BE2B5B] hover:border-pink-400 hover:shadow-md shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
                                         title="{{ $canCreateShipment ? __('dashboard.workspace.new_shipment') : __('dashboard.workspace.all_shipments') }}"
                                     >
                                         <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
@@ -279,13 +296,15 @@
                                     <!-- Top Row: Bay A3 (Fully Unclipped 3rd Column) -->
                                     <button
                                         type="button"
-                                        onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[2]) ? 2 : 0 }})"
+                                        onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[2]) ? 2 : 0 }}, true)"
+                                        ondblclick="window.openCargoWorkspaceShipment({{ isset($workspaceShipments[2]) ? 2 : 0 }})"
                                         data-ws-bay="{{ isset($workspaceShipments[2]) ? 2 : 0 }}"
                                         data-bay-slot="A3"
-                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
+                                        title="{{ $bayA3['number'] }} ({{ $bayA3['origin_city'] }} → {{ $bayA3['dest_city'] }})"
+                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-pink-400 hover:shadow-md shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
                                     >
                                         <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
-                                            <span class="text-xs font-bold text-[#1A1718] shrink-0">A3</span>
+                                            <span data-bay-label class="text-xs font-bold text-[#1A1718] shrink-0">A3</span>
                                             <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B6467] min-w-0">
                                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA3['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
                                                 <span class="text-[11px] truncate">{{ $bayA3['bay_status'] ?? $bayA3['status_short'] }}</span>
@@ -300,7 +319,7 @@
                                     <!-- Bottom Row: Bay A4 (Auxiliary Add Slot) -->
                                     <a
                                         href="{{ $createUrl }}"
-                                        class="group relative h-[96px] rounded-xl bg-white p-2.5 flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition overflow-hidden min-w-0"
+                                        class="group relative h-[96px] rounded-xl bg-white p-2.5 flex flex-col justify-between border-[1.5px] border-transparent hover:border-pink-400 hover:shadow-md shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
                                         title="{{ $canCreateShipment ? __('dashboard.workspace.new_shipment') : __('dashboard.workspace.all_shipments') }}"
                                     >
                                         <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
@@ -321,13 +340,15 @@
                                     <!-- Bottom Row: Bay A5 -->
                                     <button
                                         type="button"
-                                        onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[3]) ? 3 : 0 }})"
+                                        onclick="window.selectCargoWorkspaceShipment({{ isset($workspaceShipments[3]) ? 3 : 0 }}, true)"
+                                        ondblclick="window.openCargoWorkspaceShipment({{ isset($workspaceShipments[3]) ? 3 : 0 }})"
                                         data-ws-bay="{{ isset($workspaceShipments[3]) ? 3 : 0 }}"
                                         data-bay-slot="A5"
-                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-[#F8C9DC] shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
+                                        title="{{ $bayA5['number'] }} ({{ $bayA5['origin_city'] }} → {{ $bayA5['dest_city'] }})"
+                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-transparent hover:border-pink-400 hover:shadow-md shadow-2xs transition cursor-pointer overflow-hidden min-w-0"
                                     >
                                         <div class="flex items-center justify-between gap-1.5 min-w-0 w-full">
-                                            <span class="text-xs font-bold text-[#1A1718] shrink-0">A5</span>
+                                            <span data-bay-label class="text-xs font-bold text-[#1A1718] shrink-0">A5</span>
                                             <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B6467] min-w-0">
                                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA5['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
                                                 <span class="text-[11px] truncate">{{ $bayA5['bay_status'] ?? $bayA5['status_short'] }}</span>
@@ -342,13 +363,15 @@
                                     <!-- Bottom Row: Bay A6 (Active Bay: Cardboard Boxes Scaled & Positioned slightly lower so Status & SHP Code Never Overlap) -->
                                     <button
                                         type="button"
-                                        onclick="window.selectCargoWorkspaceShipment(0)"
+                                        onclick="window.selectCargoWorkspaceShipment(0, true)"
+                                        ondblclick="window.openCargoWorkspaceShipment(0)"
                                         data-ws-bay="0"
                                         data-bay-slot="A6"
-                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-[#BE2B5B] shadow-xs transition cursor-pointer overflow-hidden min-w-0"
+                                        title="{{ $bayA6['number'] }} ({{ $bayA6['origin_city'] }} → {{ $bayA6['dest_city'] }})"
+                                        class="cargo-bay-hatch group relative h-[96px] rounded-xl p-2.5 text-left flex flex-col justify-between border-[1.5px] border-[#BE2B5B] hover:border-pink-400 hover:shadow-md shadow-xs transition cursor-pointer overflow-hidden min-w-0"
                                     >
                                         <div class="flex items-center justify-between gap-1.5 min-w-0 w-full relative z-10">
-                                            <span class="text-xs font-extrabold text-[#BE2B5B] shrink-0">A6</span>
+                                            <span data-bay-label class="text-xs font-extrabold text-[#BE2B5B] shrink-0">A6</span>
                                             <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1A1718] min-w-0">
                                                 <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $bayA6['is_delayed'] ? 'bg-[#BE2B5B]' : 'bg-[#10B981]' }}"></span>
                                                 <span class="text-[11px] truncate">{{ $bayA6['bay_status'] ?? $bayA6['status_short'] }}</span>
@@ -414,16 +437,25 @@
     <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-5">
 
         <!-- CARD 1: Shipment Informations -->
-        <div class="bg-white rounded-2xl border border-[#EFE6EA] p-5 shadow-sm flex flex-col justify-between space-y-4">
+        <div id="ws-shipment-info-card" class="bg-white rounded-2xl border border-[#EFE6EA] p-5 shadow-sm flex flex-col justify-between space-y-4">
             <div class="space-y-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-[#FCECF1] text-[#BE2B5B] flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1" />
-                        </svg>
+                <div class="flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-[#FCECF1] text-[#BE2B5B] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1" />
+                            </svg>
+                        </div>
+                        <h3 class="text-sm font-extrabold text-[#1A1718] truncate">{{ __('dashboard.workspace.shipment_info') }}</h3>
                     </div>
-                    <h3 class="text-sm font-extrabold text-[#1A1718]">{{ __('dashboard.workspace.shipment_info') }}</h3>
+                    <a
+                        id="ws-info-header-link"
+                        href="{{ $firstShipment['show_url'] }}"
+                        class="text-xs font-semibold text-[#BE2B5B] hover:text-[#9E224B] hover:underline whitespace-nowrap shrink-0 transition"
+                    >
+                        {{ __('dashboard.workspace.view_details') }} &rarr;
+                    </a>
                 </div>
 
                 <!-- Operator / Coordinator Row -->
@@ -438,12 +470,24 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <a id="ws-info-search-link" href="{{ $firstShipment['show_url'] }}" class="w-7 h-7 rounded-lg bg-white hover:bg-[#FCECF1] border border-[#EFE6EA] text-[#6B6467] hover:text-[#BE2B5B] flex items-center justify-center transition" title="Inspect Shipment" aria-label="Inspect Shipment">
+                        <a
+                            id="ws-info-search-link"
+                            href="{{ $firstShipment['show_url'] }}"
+                            class="w-7 h-7 rounded-lg bg-white hover:bg-[#FCECF1] border border-[#EFE6EA] hover:border-pink-300 text-[#6B6467] hover:text-[#BE2B5B] flex items-center justify-center transition cursor-pointer"
+                            title="{{ __('dashboard.workspace.inspect_shipment_tooltip') }}"
+                            aria-label="{{ __('dashboard.workspace.inspect_shipment_tooltip') }}"
+                        >
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                         </a>
-                        <a id="ws-info-card-link" href="{{ $firstShipment['show_url'] }}#milestone-timeline" class="w-7 h-7 rounded-lg bg-white hover:bg-[#FCECF1] border border-[#EFE6EA] text-[#6B6467] hover:text-[#BE2B5B] flex items-center justify-center transition" title="View Timeline" aria-label="View Timeline">
+                        <a
+                            id="ws-info-card-link"
+                            href="{{ $firstShipment['show_url'] }}#milestone-timeline"
+                            class="w-7 h-7 rounded-lg bg-white hover:bg-[#FCECF1] border border-[#EFE6EA] hover:border-pink-300 text-[#6B6467] hover:text-[#BE2B5B] flex items-center justify-center transition cursor-pointer"
+                            title="{{ __('dashboard.workspace.view_timeline_tooltip') }}"
+                            aria-label="{{ __('dashboard.workspace.view_timeline_tooltip') }}"
+                        >
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                             </svg>
@@ -505,20 +549,34 @@
         <!-- CARD 2: Tracking Details -->
         <div class="bg-white rounded-2xl border border-[#EFE6EA] p-5 shadow-sm flex flex-col justify-between space-y-4">
             <div class="space-y-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-[#FCECF1] text-[#BE2B5B] flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
+                <div class="flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-[#FCECF1] text-[#BE2B5B] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-sm font-extrabold text-[#1A1718] truncate">{{ __('dashboard.workspace.tracking_details') }}</h3>
                     </div>
-                    <h3 class="text-sm font-extrabold text-[#1A1718]">{{ __('dashboard.workspace.tracking_details') }}</h3>
+                    <a
+                        id="ws-tracking-header-link"
+                        href="{{ $firstShipment['show_url'] }}"
+                        class="text-xs font-semibold text-[#BE2B5B] hover:text-[#9E224B] hover:underline whitespace-nowrap shrink-0 transition"
+                    >
+                        {{ __('dashboard.workspace.view_details') }} &rarr;
+                    </a>
                 </div>
 
                 <!-- Tracking ID & Status Pill (Full Unclipped Tracking Number) -->
                 <div class="flex items-center justify-between gap-2 bg-[#FAF7F8] border border-[#EFE6EA] rounded-xl p-3">
                     <div class="min-w-0 flex-1">
                         <div class="text-[11px] text-[#6B6467]">{{ __('dashboard.workspace.tracking_id') }}</div>
-                        <a id="ws-tracking-number" href="{{ $firstShipment['show_url'] }}" class="text-xs sm:text-[13px] font-extrabold font-mono text-[#1A1718] hover:text-[#BE2B5B] block mt-0.5 transition break-all" title="#{{ $firstShipment['number'] }}">
+                        <a
+                            id="ws-tracking-number"
+                            href="{{ $firstShipment['show_url'] }}"
+                            class="text-xs sm:text-[13px] font-extrabold font-mono text-[#1A1718] hover:text-[#BE2B5B] hover:underline block mt-0.5 transition break-all cursor-pointer"
+                            title="{{ __('dashboard.workspace.inspect_shipment_tooltip') }} (#{{ $firstShipment['number'] }})"
+                        >
                             #{{ $firstShipment['number'] }}
                         </a>
                     </div>
@@ -570,7 +628,7 @@
                             </svg>
                         </span>
                         <div class="min-w-0">
-                            <div class="text-[11px] text-[#6B6467]">{{ __('dashboard.workspace.arrival') }} &bull; ETA {{ $firstShipment['eta_formatted'] }}</div>
+                            <div class="text-[11px] text-[#6B6467]">{{ __('dashboard.workspace.arrival') }} &bull; ETA <span id="ws-track-eta">{{ $firstShipment['eta_formatted'] }}</span></div>
                             <div id="ws-track-arrival" class="text-xs font-bold text-[#1A1718] mt-0.5">
                                 {{ $firstShipment['dest_city'] }}, {{ $firstShipment['dest_country'] }}
                             </div>
@@ -895,21 +953,43 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     };
 
-    window.selectCargoWorkspaceShipment = function (index) {
+    window.openCargoWorkspaceShipment = function (index) {
+        const sh = shipments[index] || defaultShipment;
+        if (sh && sh.show_url) {
+            window.location.href = sh.show_url;
+        }
+    };
+
+    window.selectCargoWorkspaceShipment = function (index, fromBay = false) {
         const sh = shipments[index] || defaultShipment;
         if (!sh) return;
 
         document.querySelectorAll('[data-ws-row]').forEach(el => {
             const isMatch = Number(el.getAttribute('data-ws-row')) === Number(index);
-            el.classList.toggle('bg-[#FDF2F6]', isMatch);
-            el.classList.toggle('text-[#4A2C35]', isMatch);
+            el.classList.toggle('bg-[#FCECF1]', isMatch);
+            el.classList.toggle('text-[#1A1718]', isMatch);
             el.classList.toggle('font-semibold', isMatch);
+            el.classList.toggle('hover:bg-[#FAF7F8]', !isMatch);
+            el.classList.toggle('text-[#6B6467]', !isMatch);
         });
 
         document.querySelectorAll('[data-ws-bay]').forEach(el => {
             const isMatch = Number(el.getAttribute('data-ws-bay')) === Number(index);
-            el.classList.toggle('border-[#E04879]', isMatch);
-            el.classList.toggle('border-transparent', !isMatch);
+            const isMobileBay = el.getAttribute('data-bay-mobile') === '1';
+            el.classList.toggle('border-[#BE2B5B]', isMatch);
+            el.classList.toggle('shadow-xs', isMatch);
+            if (isMobileBay) {
+                el.classList.toggle('border-[#EFE6EA]', !isMatch);
+            } else {
+                el.classList.toggle('border-transparent', !isMatch);
+            }
+            const labelEl = el.querySelector('[data-bay-label]');
+            if (labelEl) {
+                labelEl.classList.toggle('font-extrabold', isMatch);
+                labelEl.classList.toggle('text-[#BE2B5B]', isMatch);
+                labelEl.classList.toggle('font-bold', !isMatch);
+                labelEl.classList.toggle('text-[#1A1718]', !isMatch);
+            }
         });
 
         const setText = (id, val) => {
@@ -924,7 +1004,8 @@ document.addEventListener('DOMContentLoaded', function () {
         setText('ws-carrier-title', sh.carrier_name);
         setText('ws-top-status-pill', String(sh.status_label));
         setText('ws-carrier-sub', `${sh.carrier_code} \u2022 ${sh.number}`);
-        setHref('ws-directory-link', sh.show_url);
+        setHref('ws-top-carrier-card', sh.show_url);
+        setHref('ws-inspect-cargo-link', sh.show_url);
 
         setText('ws-operator-initials', String(sh.operator_name || 'OP').slice(0, 2).toUpperCase());
         setText('ws-operator-name', sh.operator_name);
@@ -933,6 +1014,7 @@ document.addEventListener('DOMContentLoaded', function () {
         setText('ws-started-time', sh.started_time);
         setText('ws-dep-city', sh.origin_city);
         setText('ws-arr-city', sh.dest_city);
+        setHref('ws-info-header-link', sh.show_url);
         setHref('ws-info-search-link', sh.show_url);
         setHref('ws-info-card-link', `${sh.show_url}#milestone-timeline`);
         setHref('ws-view-btn', sh.show_url);
@@ -945,10 +1027,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         setText('ws-tracking-number', `#${sh.number}`);
         setHref('ws-tracking-number', sh.show_url);
+        setHref('ws-tracking-header-link', sh.show_url);
         setText('ws-tracking-status', String(sh.status_label));
         setText('ws-track-current', `${sh.current_city}, ${sh.current_country}`);
         setText('ws-track-departure', `${sh.origin_city}, ${sh.origin_country}`);
         setText('ws-track-arrival', `${sh.dest_city}, ${sh.dest_country}`);
+        setText('ws-track-eta', String(sh.eta_formatted || '—'));
 
         setText('ws-map-subtitle', `${sh.origin_city} \u2192 ${sh.dest_city}`);
         setText('ws-map-floating-hub', `${sh.current_hub}, ${sh.current_city}`);
@@ -957,6 +1041,13 @@ document.addEventListener('DOMContentLoaded', function () {
         setHref('ws-map-expand-link', sh.show_url);
 
         renderShipmentOnMap(sh, true);
+
+        if (fromBay && window.innerWidth < 1024) {
+            const infoCard = document.getElementById('ws-shipment-info-card');
+            if (infoCard) {
+                infoCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
     };
 
     function initWorkspaceTelemetryChart() {
@@ -1009,6 +1100,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
     initDashboardOsmMap();
     initWorkspaceTelemetryChart();
+
+    const requestedShipmentParam = new URLSearchParams(window.location.search).get('shipment');
+    if (requestedShipmentParam && Array.isArray(shipments)) {
+        const matchedIndex = shipments.findIndex(item =>
+            String(item.id) === String(requestedShipmentParam) ||
+            String(item.number).toLowerCase() === String(requestedShipmentParam).toLowerCase()
+        );
+        if (matchedIndex >= 0) {
+            window.selectCargoWorkspaceShipment(matchedIndex, false);
+        }
+    }
 });
 </script>
 @endpush
