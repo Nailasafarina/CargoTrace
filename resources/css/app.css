@@ -186,8 +186,10 @@ canvas {
     -webkit-user-drag: none !important;
 }
 
+.leaflet-container img,
 .leaflet-tile {
     max-width: none !important;
+    max-height: none !important;
 }
 
 .leaflet-zoom-animated {

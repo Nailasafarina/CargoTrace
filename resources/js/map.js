@@ -92,7 +92,7 @@ function buildTooltipContent(marker) {
 function attachTileLayer(map, includeLayerSwitcher = true) {
     const esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 18,
-        keepBuffer: 6,
+        keepBuffer: 4,
         updateWhenZooming: false,
         updateWhenIdle: false,
         attribution: 'Tiles &copy; Esri'
@@ -100,7 +100,7 @@ function attachTileLayer(map, includeLayerSwitcher = true) {
 
     const osmStandardLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        keepBuffer: 6,
+        keepBuffer: 4,
         updateWhenZooming: false,
         updateWhenIdle: false,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="text-[#c93565] hover:underline font-medium">OpenStreetMap</a> contributors'
