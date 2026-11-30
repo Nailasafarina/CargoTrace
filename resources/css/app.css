@@ -196,10 +196,10 @@ canvas {
     will-change: transform;
 }
 
-/* All Leaflet maps (Dashboard, Global Logistics Network Map, and Shipment Corridor Map) render crisp Esri World Street Map labels */
+/* Prevent 1px white tile seams by keeping tile-pane free of offscreen CSS filter rasterization */
 #dashboard-osm-map .leaflet-tile-pane,
 .leaflet-tile-pane {
-    filter: contrast(1.03) saturate(1.04);
+    filter: none;
 }
 
 /* Crisp Hover Tooltip for Leaflet Markers */

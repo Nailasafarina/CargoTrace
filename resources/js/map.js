@@ -89,9 +89,10 @@ function buildTooltipContent(marker) {
 }
 
 /**
- * Attach OpenStreetMap Standard tile layer as default with an optional layer switcher for Esri World Street Map.
+ * Attach tile layer with support for Satellite (Esri World Imagery + Hybrid Reference Labels),
+ * OpenStreetMap Standard, and Esri World Street Map.
  */
-function attachTileLayer(map, includeLayerSwitcher = true) {
+function attachTileLayer(map, includeLayerSwitcher = true, defaultLayer = 'osm') {
     const osmStandardLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxNativeZoom: 17,
         maxZoom: 18,
@@ -107,21 +108,44 @@ function attachTileLayer(map, includeLayerSwitcher = true) {
         keepBuffer: 4,
         updateWhenZooming: false,
         updateWhenIdle: false,
-        attribution: 'Tiles &copy; Esri'
+        attribution: 'Tiles &copy; Esri &bull; &copy; OpenStreetMap contributors'
     });
+
+    const esriImageryBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxNativeZoom: 17,
+        maxZoom: 18,
+        keepBuffer: 4,
+        updateWhenZooming: false,
+        updateWhenIdle: false,
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics &bull; &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="text-[#c93565] hover:underline font-medium">OpenStreetMap</a> contributors'
+    });
+
+    const esriBoundariesOverlay = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+        maxNativeZoom: 17,
+        maxZoom: 18,
+        keepBuffer: 4,
+        updateWhenZooming: false,
+        updateWhenIdle: false,
+        pane: 'overlayPane'
+    });
+
+    const satelliteLayer = L.layerGroup([esriImageryBase, esriBoundariesOverlay]);
 
     osmStandardLayer.on('tileerror', function (err) {
         console.warn('Map tile loading issue handled gracefully:', err);
     });
 
-    osmStandardLayer.addTo(map);
+    const activeDefault = defaultLayer === 'satellite' ? satelliteLayer : osmStandardLayer;
+    activeDefault.addTo(map);
 
     if (includeLayerSwitcher) {
         const i18nLeaflet = window.i18n?.leaflet || {};
+        const satLabel = i18nLeaflet.layer_satellite || 'Satellite (Esri World Imagery)';
         const osmLabel = i18nLeaflet.layer_osm || 'OpenStreetMap Standard';
         const esriLabel = i18nLeaflet.layer_esri || 'Clean Map (Esri Street)';
         L.control.layers(
             {
+                [satLabel]: satelliteLayer,
                 [osmLabel]: osmStandardLayer,
                 [esriLabel]: esriStreetLayer,
             },
@@ -130,7 +154,7 @@ function attachTileLayer(map, includeLayerSwitcher = true) {
         ).addTo(map);
     }
 
-    return osmStandardLayer;
+    return activeDefault;
 }
 
 /**
@@ -232,14 +256,14 @@ function initMultiMap(container, config) {
 
     if (validMarkers.length === 0) {
         const emptyMap = L.map(container, SMOOTH_MAP_OPTIONS).setView([20, 60], 2);
-        attachTileLayer(emptyMap);
+        attachTileLayer(emptyMap, true, 'satellite');
         setupResizeObserver(emptyMap, container);
         return emptyMap;
     }
 
     const map = L.map(container, SMOOTH_MAP_OPTIONS);
 
-    attachTileLayer(map);
+    attachTileLayer(map, true, 'satellite');
 
     const featureGroup = L.featureGroup();
 

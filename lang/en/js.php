@@ -16,6 +16,7 @@ return [
         'location' => 'Location',
         'drag_marker_hint' => 'Drag pin to adjust GPS coordinates',
         'tile_error' => 'Map tiles could not be loaded.',
+        'layer_satellite' => 'Satellite (Esri World Imagery)',
         'layer_osm' => 'OpenStreetMap Standard',
         'layer_esri' => 'Clean Map (Esri Street)',
         'departure' => 'Departure',

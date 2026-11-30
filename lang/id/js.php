@@ -16,6 +16,7 @@ return [
         'location' => 'Lokasi',
         'drag_marker_hint' => 'Geser pin untuk menyesuaikan koordinat GPS',
         'tile_error' => 'Petak peta tidak dapat dimuat.',
+        'layer_satellite' => 'Satelit (Esri World Imagery)',
         'layer_osm' => 'Peta Standar (OpenStreetMap)',
         'layer_esri' => 'Peta Bersih (Esri Street)',
         'departure' => 'Keberangkatan',
