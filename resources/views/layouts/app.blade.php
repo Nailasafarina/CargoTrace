@@ -14,7 +14,7 @@
     </script>
     @stack('styles')
 </head>
-<body class="min-h-screen font-sans antialiased bg-[#FAF3F6] text-[#4A2C35] selection:bg-[#BE2B5B] selection:text-white overflow-x-hidden">
+<body class="min-h-screen font-sans antialiased bg-[#FAF3F6] text-[#4A2C35] selection:bg-[#BE2B5B] selection:text-white overflow-x-clip">
     @php
         $isDashboardActive = request()->routeIs('admin.dashboard', 'operator.dashboard', 'customer.dashboard', 'dashboard');
         $dashboardRoute = Auth::user()->isAdmin()
@@ -24,8 +24,8 @@
     @endphp
 
     <div class="min-h-screen flex flex-col lg:flex-row">
-        <!-- Left Sidebar Navigation (Desktop lg+) -->
-        <aside class="hidden lg:flex lg:w-60 xl:w-64 shrink-0 bg-white border-r border-[#EFE4E8] flex-col justify-between sticky top-0 h-screen z-40 select-none">
+        <!-- Left Sidebar Navigation (Desktop lg+ — Fixed so it never scrolls away) -->
+        <aside class="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 xl:w-64 shrink-0 bg-white border-r border-[#EFE4E8] flex-col justify-between h-screen z-40 select-none">
             <!-- Top Brand + Vertical Navigation Links -->
             <div class="p-6 space-y-7 overflow-y-auto">
                 <!-- Brand Logo (Soft Rose Rounded Square + CargoTrace) -->
@@ -221,8 +221,8 @@
             </div>
         </header>
 
-        <!-- Right Main Content Area -->
-        <div class="flex-1 min-w-0 flex flex-col justify-between">
+        <!-- Right Main Content Area (Offset by Fixed Sidebar Width on lg+) -->
+        <div class="flex-1 min-w-0 flex flex-col justify-between lg:pl-60 xl:pl-64">
             <main class="flex-grow max-w-[1320px] w-full min-w-0 mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6">
                 @if (isset($header))
                     <div class="mb-5">

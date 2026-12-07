@@ -86,7 +86,7 @@ input:-webkit-autofill:active {
 html,
 body {
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
 }
 
