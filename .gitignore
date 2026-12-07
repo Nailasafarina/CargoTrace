@@ -23,3 +23,10 @@ Thumbs.db
 
 .vercel
 .env*
+
+
+# Personal academic report & study notes (keep local only)
+/LAPORAN_MAKALAH_UAS_CARGOTRACE.docx
+/docs/LAPORAN_MAKALAH_UAS_CARGOTRACE.md
+/PANDUAN_PRESENTASI_DAN_TANYA_JAWAB_UAS_CARGOTRACE.pdf
+/VOICE_NOTE_PENJELASAN_UAS_CARGOTRACE.mp3
