@@ -76,7 +76,7 @@
 
     <main class="flex-grow">
         <!-- 2. Hero Section + 4-Item Feature Strip (Clean & Calm Composition) -->
-        <section id="hero" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-16 pb-10 sm:pb-12 space-y-10 sm:space-y-12">
+        <section id="hero" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-11 pb-5 sm:pb-6 space-y-8 sm:space-y-9">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <!-- Left Editorial Column -->
                 <div class="lg:col-span-6 space-y-5 sm:space-y-6">
@@ -294,7 +294,7 @@
         </section>
 
         <!-- 3. "Our Services" 4-Card Section (SwiftDrop Service Cards Layout) -->
-        <section id="services" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+        <section id="services" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                     <div class="w-8 h-1 rounded-full bg-[#BE2B5B] mb-3"></div>
@@ -399,7 +399,7 @@
         </section>
 
         <!-- 4. SwiftDrop Feature Highlight Banner + Live Package Tracking Card -->
-        <section id="telemetry" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <section id="telemetry" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div class="rounded-[28px] bg-[#FCECF1] border border-[#EFE6EA] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative overflow-hidden">
                 <!-- Left Promo / Highlight Copy -->
                 <div class="lg:col-span-6 space-y-4 relative z-10">
@@ -492,7 +492,7 @@
         </section>
 
         <!-- 5. Role-Based Operational Governance Bento Section -->
-        <section id="role-governance" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+        <section id="role-governance" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                     <div class="w-8 h-1 rounded-full bg-[#BE2B5B] mb-3"></div>
@@ -555,7 +555,7 @@
         </section>
 
         <!-- 6. "Why Choose CargoTrace?" 4-Column Section (SwiftDrop Bottom Feature Row) -->
-        <section id="why-cargotrace" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-8">
+        <section id="why-cargotrace" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-12 space-y-6">
             <div>
                 <div class="w-8 h-1 rounded-full bg-[#BE2B5B] mb-3"></div>
                 <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#4A2C35]">
