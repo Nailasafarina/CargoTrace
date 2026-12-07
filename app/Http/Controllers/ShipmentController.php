@@ -168,7 +168,7 @@ class ShipmentController extends Controller
         );
 
         return redirect()->route('shipments.show', $shipment)
-            ->with('status', "Shipment {$shipment->shipment_number} created successfully.");
+            ->with('status', __('common.flash.shipment_created', ['number' => $shipment->shipment_number]));
     }
 
     /**
@@ -329,7 +329,7 @@ class ShipmentController extends Controller
         );
 
         return redirect()->route('shipments.show', $shipment)
-            ->with('status', "Shipment {$shipment->shipment_number} updated successfully.");
+            ->with('status', __('common.flash.shipment_updated', ['number' => $shipment->shipment_number]));
     }
 
     /**
@@ -344,6 +344,6 @@ class ShipmentController extends Controller
         $this->shipmentService->deleteShipment($shipment, $request->user());
 
         return redirect()->route('shipments.index')
-            ->with('status', "Shipment {$number} deleted successfully.");
+            ->with('status', __('common.flash.shipment_deleted', ['number' => $number]));
     }
 }

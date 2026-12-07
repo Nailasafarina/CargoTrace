@@ -34,6 +34,6 @@ class TrackingEventController extends Controller
         }
 
         return redirect()->route('shipments.show', $shipment)
-            ->with('status', 'Tracking milestone and shipment status updated successfully.');
+            ->with('status', __('common.flash.tracking_created'));
     }
 }

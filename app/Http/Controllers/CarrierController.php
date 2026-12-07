@@ -54,7 +54,7 @@ class CarrierController extends Controller
         Carrier::create($validated);
 
         return redirect()->route('carriers.index')
-            ->with('status', 'Freight Carrier created successfully.');
+            ->with('status', __('common.flash.carrier_created'));
     }
 
     /**
@@ -95,7 +95,7 @@ class CarrierController extends Controller
         $carrier->update($validated);
 
         return redirect()->route('carriers.index')
-            ->with('status', "Carrier {$carrier->name} updated successfully.");
+            ->with('status', __('common.flash.carrier_updated', ['name' => $carrier->name]));
     }
 
     /**
@@ -106,12 +106,12 @@ class CarrierController extends Controller
         $this->authorize('delete', $carrier);
 
         if ($carrier->shipments()->exists()) {
-            return back()->with('error', 'Cannot delete carrier: Active or historical shipments are linked to this carrier.');
+            return back()->with('error', __('common.flash.carrier_delete_blocked'));
         }
 
         $carrier->delete();
 
         return redirect()->route('carriers.index')
-            ->with('status', 'Carrier deleted successfully.');
+            ->with('status', __('common.flash.carrier_deleted'));
     }
 }

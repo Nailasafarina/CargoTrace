@@ -50,11 +50,18 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $locale = $request->session()->get('locale', app()->getLocale());
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'You have been successfully logged out.');
+        if (! empty($locale)) {
+            $request->session()->put('locale', $locale);
+            app()->setLocale($locale);
+        }
+
+        return redirect()->route('login')->with('status', __('auth.logged_out_status'));
     }
 }

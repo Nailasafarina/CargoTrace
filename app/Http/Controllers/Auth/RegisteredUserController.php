@@ -38,6 +38,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('customer.dashboard')->with('status', 'Registration successful! Welcome to CargoTrace.');
+        return redirect()->route('customer.dashboard')->with('status', __('common.flash.registered'));
     }
 }

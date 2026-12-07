@@ -39,7 +39,7 @@ class NotificationController extends Controller
             $notification->update(['read_at' => now()]);
         }
 
-        return back()->with('status', 'Notification marked as read.');
+        return back()->with('status', __('common.flash.notification_read'));
     }
 
     /**
@@ -51,6 +51,6 @@ class NotificationController extends Controller
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
 
-        return back()->with('status', "{$updated} notifications marked as read.");
+        return back()->with('status', __('common.flash.notifications_all_read', ['count' => $updated]));
     }
 }

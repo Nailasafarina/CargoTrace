@@ -79,7 +79,7 @@ class UserController extends Controller
         );
 
         return redirect()->route('admin.users.index')
-            ->with('status', "User {$user->name} ({$user->role}) created successfully.");
+            ->with('status', __('common.flash.user_created', ['name' => $user->name, 'role' => __('common.roles.'.$user->role)]));
     }
 
     /**
@@ -105,6 +105,6 @@ class UserController extends Controller
         );
 
         return redirect()->route('admin.users.index')
-            ->with('status', "Updated role for {$user->name} to {$user->role}.");
+            ->with('status', __('common.flash.user_role_updated', ['name' => $user->name, 'role' => __('common.roles.'.$user->role)]));
     }
 }

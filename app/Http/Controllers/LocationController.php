@@ -93,7 +93,7 @@ class LocationController extends Controller
         Location::create($request->validated());
 
         return redirect()->route('locations.index')
-            ->with('status', 'Waypoint Hub / Port created successfully.');
+            ->with('status', __('common.flash.location_created'));
     }
 
     /**
@@ -128,7 +128,7 @@ class LocationController extends Controller
         $location->update($request->validated());
 
         return redirect()->route('locations.index')
-            ->with('status', "Location {$location->name} updated successfully.");
+            ->with('status', __('common.flash.location_updated', ['name' => $location->name]));
     }
 
     /**
@@ -139,12 +139,12 @@ class LocationController extends Controller
         $this->authorize('delete', $location);
 
         if ($location->originShipments()->exists() || $location->destinationShipments()->exists()) {
-            return back()->with('error', 'Cannot delete location: Active shipments originate from or are destined to this location.');
+            return back()->with('error', __('common.flash.location_delete_blocked'));
         }
 
         $location->delete();
 
         return redirect()->route('locations.index')
-            ->with('status', 'Location deleted successfully.');
+            ->with('status', __('common.flash.location_deleted'));
     }
 }

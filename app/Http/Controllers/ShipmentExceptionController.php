@@ -80,7 +80,7 @@ class ShipmentExceptionController extends Controller
         }
 
         return redirect()->route('shipments.show', $shipment)
-            ->with('status', 'Shipment exception successfully flagged and operational alert broadcasted.');
+            ->with('status', __('common.flash.exception_created'));
     }
 
     /**
@@ -103,6 +103,6 @@ class ShipmentExceptionController extends Controller
         }
 
         return redirect()->route('shipments.show', $exception->shipment_id)
-            ->with('status', "Exception #{$exception->id} status updated to {$updatedException->status->label()}.");
+            ->with('status', __('common.flash.exception_updated', ['id' => $exception->id, 'status' => $updatedException->status->label()]));
     }
 }
